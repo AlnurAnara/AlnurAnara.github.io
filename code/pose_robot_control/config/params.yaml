@@ -1,0 +1,29 @@
+# Default parameters. Override with: ros2 launch pose_robot_control
+#   pose_control.launch.py params_file:=/path/to/your.yaml
+camera_node:
+  ros__parameters:
+    device_id: 0          # /dev/video0
+    video_file: ""        # set to a .mp4 to replay a recording instead
+    width: 640
+    height: 480
+    fps: 30.0
+    frame_id: camera
+    image_topic: image_raw
+
+pose_control_node:
+  ros__parameters:
+    image_topic: image_raw
+    linear_speed: 1.0       # turtlesim: 1.0, TurtleBot3: use 0.15
+    angular_speed: 1.0      # turtlesim: 1.0, TurtleBot3: use 0.8
+    publish_rate: 10.0
+    image_timeout: 0.5      # stop if the camera goes silent
+    stable_frames: 3        # frames a gesture must hold before it is used
+    min_visibility: 0.5
+    raise_margin: 0.30      # wrist above shoulder by 30% of body scale
+    cross_margin: 0.10
+    swap_left_right: false  # set true if left/right feel inverted
+    show_window: true
+    mirror_display: true
+    publish_annotated: false
+    min_detection_confidence: 0.5
+    min_tracking_confidence: 0.5

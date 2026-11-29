@@ -1,0 +1,75 @@
+<?xml version="1.0"?>
+<sdf version="1.6">
+  <world name="lidar_objects">
+    <include><uri>model://sun</uri></include>
+    <include><uri>model://ground_plane</uri></include>
+
+    <!-- 3D LiDAR (32 lines, like a small Velodyne) on a 1 m pole.
+         All beams point down (-30 to -7.5 deg) so every beam hits the floor within 8 m:
+         no "empty" (infinite) points in the cloud. -->
+    <model name="lidar_sensor">
+      <static>true</static>
+      <pose>0 0 1.0 0 0 0</pose>
+      <link name="lidar_link">
+        <visual name="body">
+          <geometry><cylinder><radius>0.06</radius><length>0.08</length></cylinder></geometry>
+          <material><ambient>0.1 0.1 0.1 1</ambient><diffuse>0.1 0.1 0.1 1</diffuse></material>
+        </visual>
+        <sensor name="lidar" type="ray">
+          <always_on>true</always_on>
+          <visualize>true</visualize>
+          <update_rate>10</update_rate>
+          <ray>
+            <scan>
+              <horizontal><samples>720</samples><resolution>1</resolution>
+                <min_angle>-3.14159</min_angle><max_angle>3.14159</max_angle></horizontal>
+              <vertical><samples>32</samples><resolution>1</resolution>
+                <min_angle>-0.52</min_angle><max_angle>-0.13</max_angle></vertical>
+            </scan>
+            <range><min>0.3</min><max>8.0</max><resolution>0.01</resolution></range>
+            <noise><type>gaussian</type><mean>0</mean><stddev>0.01</stddev></noise>
+          </ray>
+          <plugin name="lidar_plugin" filename="libgazebo_ros_ray_sensor.so">
+            <ros><remapping>~/out:=/points</remapping></ros>
+            <output_type>sensor_msgs/PointCloud2</output_type>
+            <frame_name>lidar_link</frame_name>
+          </plugin>
+        </sensor>
+      </link>
+    </model>
+
+    <!-- objects to detect (you can drag them around in Gazebo during the demo) -->
+    <model name="red_box">
+      <pose>3.0 1.0 0.3 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.6 0.6 0.6</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.6 0.6 0.6</size></box></geometry>
+          <material><ambient>0.8 0.1 0.1 1</ambient><diffuse>0.8 0.1 0.1 1</diffuse></material></visual>
+      </link>
+    </model>
+    <model name="blue_box">
+      <pose>2.5 -1.5 0.2 0 0 0.4</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>1.0 0.5 0.4</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>1.0 0.5 0.4</size></box></geometry>
+          <material><ambient>0.1 0.2 0.8 1</ambient><diffuse>0.1 0.2 0.8 1</diffuse></material></visual>
+      </link>
+    </model>
+    <model name="green_cylinder">
+      <pose>4.0 -0.2 0.6 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><cylinder><radius>0.2</radius><length>1.2</length></cylinder></geometry></collision>
+        <visual name="v"><geometry><cylinder><radius>0.2</radius><length>1.2</length></cylinder></geometry>
+          <material><ambient>0.1 0.7 0.1 1</ambient><diffuse>0.1 0.7 0.1 1</diffuse></material></visual>
+      </link>
+    </model>
+    <model name="yellow_cylinder">
+      <pose>-2.5 2.0 0.4 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><cylinder><radius>0.35</radius><length>0.8</length></cylinder></geometry></collision>
+        <visual name="v"><geometry><cylinder><radius>0.35</radius><length>0.8</length></cylinder></geometry>
+          <material><ambient>0.9 0.8 0.1 1</ambient><diffuse>0.9 0.8 0.1 1</diffuse></material></visual>
+      </link>
+    </model>
+  </world>
+</sdf>

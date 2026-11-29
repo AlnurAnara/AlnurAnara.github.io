@@ -1,0 +1,8 @@
+# Never commit real keys or passwords
+api_keys.py
+**/api_keys.py
+secrets.h
+.env
+__pycache__/
+*.pyc
+.DS_Store

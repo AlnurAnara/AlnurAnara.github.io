@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LiDAR Object Detection · Anara Alnur</title>
+<meta name="description" content="Finding objects in a 3D LiDAR point cloud with ROS 2: voxel grid, RANSAC ground removal, Euclidean clustering and 3D bounding boxes.">
+<meta property="og:title" content="LiDAR Object Detection · Anara Alnur">
+<meta property="og:description" content="Finding objects in a 3D LiDAR point cloud with ROS 2: voxel grid, RANSAC ground removal, Euclidean clustering and 3D bounding boxes.">
+<meta name="theme-color" content="#0b1014">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<nav class="nav"><div class="wrap">
+  <a class="brand" href="../index.html"><span class="dot"></span>Anara Alnur</a>
+  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  <div class="nav-links">
+    <a href="../index.html#about">About</a>
+    <a href="../index.html#projects" class="active">Projects</a>
+    <a href="../index.html#gallery">Gallery</a>
+    <a href="../index.html#reports">Reports</a>
+    <a href="../index.html#skills">Skills</a>
+    <a href="../index.html#contact">Contact</a>
+    <a href="https://github.com/AlnurAnara" target="_blank" rel="noopener">GitHub ↗</a>
+    <a href="https://www.linkedin.com/in/anara-alnur-6217aa44a" target="_blank" rel="noopener">LinkedIn ↗</a>
+    <button class="icon-btn" id="themeBtn" aria-label="Switch light / dark">☀</button>
+  </div>
+</div></nav>
+<header class="p-hero"><div class="wrap">
+  <div class="crumbs"><a href="../index.html#projects">Projects</a> / LiDAR object detection</div>
+  <h1>3D LiDAR object detection</h1>
+  <p class="lead">A 3D LiDAR in Gazebo looks at a scene with boxes and cylinders. My ROS 2 node finds every object in the point cloud and draws a 3D bounding box with a label around it in RViz. Every step is plain Python and NumPy, so each one is easy to read and explain.</p>
+  <div class="facts">
+    <div class="fact"><small>Stack</small><b>ROS 2 Humble, Gazebo, RViz</b></div>
+    <div class="fact"><small>Sensor</small><b>32-line LiDAR, 720 × 32 beams, 10 Hz</b></div>
+    <div class="fact"><small>Algorithms</small><b>Voxel, RANSAC, clustering</b></div>
+    <div class="fact"><small>Libraries</small><b>NumPy only (no PCL)</b></div>
+  </div>
+  <div class="btns">
+    <a class="btn primary" href="https://github.com/AlnurAnara/AlnurAnara.github.io/tree/main/code/lidar_object_detection" target="_blank" rel="noopener">Source code ↗</a>
+    <a class="btn" href="../code/lidar_object_detection.zip" download>ROS 2 package (.zip) ↓</a>
+  </div>
+</div></header>
+
+<div class="wrap layout">
+  <aside class="toc"><a href="#features">What it can do</a><a href="#viewer">3D viewer</a><a href="#pipeline">Pipeline</a><a href="#steps">Each step</a><a href="#ros">ROS 2 graph</a><a href="#run">Run it</a><a href="#learned">What I learned</a></aside>
+  <article class="content">
+    <h2 id="features">What it can do</h2>
+    <div class="feat">
+      <div class="box"><h4>📡 Reads a 3D LiDAR</h4><p>Takes 23,040-point clouds at 10 Hz from a simulated 32-line LiDAR (or a fake cloud for quick tests).</p></div>
+      <div class="box"><h4>🟫 Finds the floor</h4><p>RANSAC fits the ground plane and removes it, even with sensor noise.</p></div>
+      <div class="box"><h4>📦 Detects every object</h4><p>Groups the remaining points into separate objects with Euclidean clustering.</p></div>
+      <div class="box"><h4>🏷️ Boxes and labels them</h4><p>Draws a 3D bounding box with a label (tall, flat, box-like) for each object in RViz.</p></div>
+      <div class="box"><h4>🎯 Follows changes live</h4><p>Move or add an object in Gazebo and its box follows; parameters can be changed while it runs.</p></div>
+    </div>
+    <h2 id="viewer">Try it: one real frame, step by step</h2>
+    <p>This is one frame from the simulated LiDAR, processed by my detector code (<code>detection_core.py</code>). Drag to rotate, scroll to zoom, and click through the steps.</p>
+    <div class="demo">
+      <canvas data-lidar data-src="../assets/data/lidar_scene.json" data-controls="lidarBar" data-info="lidarInfo" data-stats="lidarStats" aria-label="3D point cloud viewer"></canvas>
+      <div class="bar" id="lidarBar">
+        <button class="btn small" data-stage="0">1 · Raw cloud</button>
+        <button class="btn small" data-stage="1">2 · Ground removed</button>
+        <button class="btn small" data-stage="2">3 · Clusters</button>
+        <button class="btn small on" data-stage="3">4 · Boxes</button>
+        <button class="btn small on" data-auto>Auto-rotate</button>
+      </div>
+      <p id="lidarInfo" class="muted" style="margin:10px 0 0">Bounding boxes + labels: min/max of each cluster, named by a simple size rule.</p>
+      <p id="lidarStats" class="mono muted" style="margin:4px 0 0;font-size:.82rem"></p>
+    </div>
+
+    <h2 id="pipeline">The pipeline</h2>
+    <div class="pipeline">
+      <span class="step">/points</span><span class="arrow">→</span><span class="step">crop</span><span class="arrow">→</span><span class="step">voxel grid 5 cm</span><span class="arrow">→</span><span class="step">RANSAC ground</span><span class="arrow">→</span><span class="step">Euclidean clusters</span><span class="arrow">→</span><span class="step">3D boxes + labels</span>
+    </div>
+    <p>The node publishes three topics: <code>/detection/ground</code> (floor points, grey), <code>/detection/objects</code> (one colour per object) and <code>/detection/markers</code> (boxes and labels for RViz).</p>
+
+    <h2 id="steps">Each step</h2>
+    <div class="two">
+      <div class="box"><h4>1. Crop</h4><p>Remove invalid points (NaN), beams that hit nothing, hits on the sensor itself, and anything outside the area we care about. Less data, less noise.</p></div>
+      <div class="box"><h4>2. Voxel grid</h4><p>Split space into 5 cm cubes and replace all points in a cube by their average. Same shape, far fewer points, so everything after is faster.</p></div>
+      <div class="box"><h4>3. RANSAC ground removal</h4><p>Pick 3 random points, fit a plane, count points within 5 cm. Repeat 100 times and keep the best plane, but only if its normal points up, so a box side is never taken as the floor.</p></div>
+      <div class="box"><h4>4. Euclidean clustering</h4><p>Two points are in the same object if you can walk between them in steps under 15 cm. Implemented as a flood fill over a 15 cm grid, like the paint bucket tool in 3D. Clusters under 10 points are noise.</p></div>
+      <div class="box"><h4>5. Boxes and labels</h4><p>Min and max x, y, z of each cluster give an axis-aligned box. A size rule names it: tall, flat or box-like.</p></div>
+      <div class="box"><h4>Why the boxes look small</h4><p>The LiDAR only sees the side facing it, so the back half of each object is missing (self-occlusion). The boxes cover what the sensor can see.</p></div>
+    </div>
+    <div class="callout warn"><strong>A lesson from class.</strong> I also ran the C++/PCL reference repo <code>louislelay/lidar_detection</code>. Its RANSAC threshold is 1 cm, but the simulated sensor has 1 cm noise, so the floor broke into about 50 fake "objects". Raising the threshold to 5 cm gave the correct 4 objects.</div>
+
+    <h3>Parameters you can change live</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Parameter</th><th>Default</th><th>Meaning</th></tr>
+      <tr><td><code>voxel_size</code></td><td>0.05 m</td><td>downsampling cube size</td></tr>
+      <tr><td><code>ground_threshold</code></td><td>0.05 m</td><td>max distance to the plane to count as floor</td></tr>
+      <tr><td><code>cluster_tolerance</code></td><td>0.15 m</td><td>max gap between points of one object</td></tr>
+      <tr><td><code>min_cluster_size</code></td><td>10</td><td>smaller clusters are noise</td></tr>
+      <tr><td><code>max_range</code></td><td>7.0 m</td><td>ignore points further away</td></tr>
+    </table></div>
+    <pre><code>ros2 param set /lidar_detector cluster_tolerance 0.05   # stricter: objects split</code></pre>
+
+    <h2 id="ros">ROS 2 graph</h2>
+    <pre><code>Gazebo 3D LiDAR ──/points──▶ lidar_detector ──▶ /detection/ground
+ (or fake_cloud)                         ├──▶ /detection/objects
+                                         └──▶ /detection/markers  ──▶ RViz</code></pre>
+    <p>A <code>fake_cloud</code> node publishes the same scene without Gazebo (same beams, same objects, 1 cm noise), so the demo works even on a slow virtual machine. In Gazebo you can drag a box to a new place and its box in RViz follows.</p>
+
+    <h2 id="run">Run it</h2>
+    <pre><code>mkdir -p ~/lidar_ws/src && cd ~/lidar_ws/src
+unzip ~/Downloads/lidar_object_detection.zip
+cd ~/lidar_ws && colcon build --symlink-install && source install/setup.bash
+ros2 launch lidar_object_detection fake_demo.launch.py     # quick test, no Gazebo
+ros2 launch lidar_object_detection gazebo_demo.launch.py   # full demo</code></pre>
+
+    <h2 id="learned">What I learned</h2>
+    <ul>
+      <li>Why ground removal must come before clustering: otherwise the floor connects every object into one cluster.</li>
+      <li>Parameters must match the sensor: a threshold below the sensor noise breaks the result.</li>
+      <li>How PointCloud2 messages map to NumPy arrays, and how to publish MarkerArray boxes for RViz.</li>
+    </ul>
+    <div class="next-prev"><a href="eve.html">← EVE robot</a><a href="air-draw.html">Next: Air Draw Turtle →</a></div>
+  </article>
+</div>
+
+<footer><div class="wrap">
+  <span>© <span id="year">2026</span> Anara Alnur · Built from scratch with HTML, CSS and JavaScript · Hosted on GitHub Pages · Last updated 29 Nov 2026</span>
+  <span><a href="https://github.com/AlnurAnara" target="_blank" rel="noopener">github.com/AlnurAnara</a></span>
+</div></footer>
+<script src="../assets/main.js"></script>
+<script src="../assets/lidar.js"></script>
+</body>
+</html>

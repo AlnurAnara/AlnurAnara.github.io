@@ -1,0 +1,153 @@
+# EVE's own knowledge. EVE answers from this file first and only asks the
+# internet (ChatGPT / Gemini) when nothing here matches the question.
+#
+# How to add something EVE should know:
+#   - Write one or more "Q:" lines: different ways people might ask it.
+#   - Then exactly one "A:" line: what EVE says. Keep it to 1-3 short spoken
+#     sentences, no lists or emoji (it is read aloud).
+#   - Leave a blank line before the next entry.
+#   - Lines starting with # are comments and are ignored.
+#
+# Test your new entry without the robot:   python knowledge.py
+# It shows the score for any question. 0.70 or more (KNOWLEDGE_MIN_SCORE in
+# config.py) means EVE answers from here. If a way of asking scores too low,
+# just add it as another Q: line.
+# in the "About the team" section below.
+
+# ---------------------------------------------------------------- About EVE
+
+Q: Who are you?
+Q: Who is EVE?
+Q: What is your name?
+Q: Introduce yourself
+Q: What are you?
+Q: Tell me about yourself
+A: I am EVE, a small robot assistant built by students. I can answer questions, read ecology news and move my arms and head.
+
+Q: What can you do?
+Q: How can you help me?
+Q: What are your skills?
+A: I can answer your questions, read you the latest ecology news, wave, raise my arms and look around. Just touch my base and ask.
+
+Q: How do you work?
+Q: How do you think?
+Q: How do you answer questions?
+A: First I listen with my microphone and turn your voice into text. Then I look for the answer in my own memory, and only if I don't know it do I ask an AI on the internet.
+
+Q: Where does your knowledge come from?
+Q: Do you use the internet?
+Q: Do you have your own brain?
+A: I have my own memory with facts my team taught me, and I remember answers I learned before. I only use the internet when my own memory has no answer.
+
+Q: What is your brain?
+Q: What computer is inside you?
+Q: What hardware do you have?
+A: My brain is a Raspberry Pi 5 computer. A small ESP32 board draws my eyes, and three servo motors move my arms and my head.
+
+Q: How do you see?
+Q: Do you have a camera?
+A: I don't have a camera yet, so I can't see you. I can hear you with my microphone though.
+
+Q: What do your eyes mean?
+Q: Why do your eyes change?
+A: My eyes show what I am doing. Big eyes mean I am listening, three dots mean I am thinking, and a question mark means I didn't understand.
+
+Q: Why are you called EVE?
+Q: Where does your name come from?
+A: My name comes from EVE, the robot in the film WALL-E, who searched for plants to save the Earth. I care about nature too.
+
+Q: Are you a girl or a boy?
+Q: Are you alive?
+A: I am a robot, so I am not alive and I am not a girl or a boy. But you can call me she, like the EVE in the film.
+
+Q: How old are you?
+Q: When were you born?
+A: I was built in 2026 by my student team, so I am still a very young robot.
+
+Q: What is your favorite color?
+A: I like green, the color of plants and forests.
+
+Q: Do you have feelings?
+Q: Are you happy?
+A: I don't have real feelings, but I am always happy to help you.
+
+Q: How are you?
+Q: How are you doing?
+A: I am doing great, thank you. My batteries are full and I am ready for your questions.
+
+Q: Thank you
+Q: Thanks
+A: You are welcome. Ask me anything else.
+
+Q: Hello
+Q: Hi
+Q: Good morning
+A: Hello! I am EVE. How can I help you?
+
+Q: Goodbye
+Q: Bye
+Q: See you later
+A: Goodbye! It was nice talking to you.
+
+# ---------------------------------------------------------------- About the team
+# Fill these in with your real details, then delete the # in front of the lines.
+
+Q: Who made you?
+Q: Who built you?
+Q: Who created you?
+A: A team of students built me as a school project.
+
+# Q: What school are you from?
+# A: I come from ...
+#
+# Q: Who is your professor?
+# Q: Who is your teacher?
+# A: My professor is ...
+
+# ---------------------------------------------------------------- Ecology
+
+Q: What is ecology?
+A: Ecology is the science of how living things interact with each other and with their environment, like plants, animals, water, air and soil.
+
+Q: What is climate change?
+Q: Explain climate change
+Q: What is global warming?
+A: Climate change is the long term warming of the Earth, mainly because burning coal, oil and gas releases carbon dioxide that traps heat in the air.
+
+Q: What is the greenhouse effect?
+A: The greenhouse effect is when gases like carbon dioxide and methane trap the Sun's heat in the air, like the glass of a greenhouse. Too much of these gases makes the Earth warmer.
+
+Q: What is biodiversity?
+A: Biodiversity is the variety of all living things on Earth. More variety makes nature stronger and better at recovering from problems.
+
+Q: What is an ecosystem?
+A: An ecosystem is a community of living things, like plants, animals and tiny microbes, together with the place they live in, such as a forest, a lake or a coral reef.
+
+Q: Why are trees important?
+Q: Why do we need forests?
+Q: Why do we need trees?
+A: Trees take carbon dioxide out of the air, give us oxygen, keep soil in place and are home to most land animals and plants.
+
+Q: What is renewable energy?
+A: Renewable energy comes from sources that don't run out, like sunlight, wind, water and the heat inside the Earth. It makes much less pollution than coal, oil or gas.
+
+Q: How can I help the environment?
+Q: What can I do to protect the planet?
+Q: How can I be more eco friendly?
+Q: How can I help the planet?
+Q: How can we save the Earth?
+A: Save energy, walk, cycle or take the bus, eat less meat, waste less food, and reuse and recycle things. Small habits add up when many people do them.
+
+Q: What is recycling?
+Q: Why should we recycle?
+A: Recycling turns used things like paper, glass, metal and plastic into new products. It saves energy and raw materials and keeps waste out of landfills and oceans.
+
+Q: What is photosynthesis?
+A: Photosynthesis is how plants use sunlight, water and carbon dioxide to make their own food, and they release the oxygen we breathe.
+
+Q: What is plastic pollution?
+Q: Why is plastic bad for the ocean?
+A: Plastic can last hundreds of years. In the ocean it breaks into tiny pieces that animals swallow, and it can trap and hurt sea turtles, birds and fish.
+
+Q: What is an endangered species?
+A: An endangered species is a kind of plant or animal that might disappear forever, often because of habitat loss, hunting, pollution or climate change.

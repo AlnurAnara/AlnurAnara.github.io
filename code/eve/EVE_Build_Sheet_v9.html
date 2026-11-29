@@ -1,0 +1,923 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>EVE Pi 5 Build Sheet v9 (minimal)</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a bench wiring sheet. One wide connection diagram, then the tables you build from, in order: pins, power, parts, setup. */
+:root{
+  --paper:#f2f4f5; --panel:#ffffff; --ink:#172026; --muted:#566570; --line:#cfd8dd; --code:#eef2f4;
+  --accent:#0a78b8; --warn:#a85d00; --ok:#1f7a45;
+  --w-bat:#d23f3f; --w-5v:#e0861a; --w-pwm:#2f7fd8; --w-i2s:#8e5bd6; --w-uart:#1f9a6b; --w-i2c:#109c9c; --w-usb:#4a5560; --w-spk:#7a6a58;
+  --f-display:"Saira Semi Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0e1316; --panel:#151c20; --ink:#e2e9ec; --muted:#93a3ab; --line:#2a353b; --code:#1b2328;
+  --accent:#5cc6ff; --warn:#e7a446; --ok:#57c487;
+  --w-bat:#ff6b6b; --w-5v:#f5a742; --w-pwm:#5aa2ff; --w-i2s:#b48cff; --w-uart:#3fcf95; --w-i2c:#3fd0d0; --w-usb:#a9b6bf; --w-spk:#c2b29e; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#0e1316; --panel:#151c20; --ink:#e2e9ec; --muted:#93a3ab; --line:#2a353b; --code:#1b2328;
+  --accent:#5cc6ff; --warn:#e7a446; --ok:#57c487;
+  --w-bat:#ff6b6b; --w-5v:#f5a742; --w-pwm:#5aa2ff; --w-i2s:#b48cff; --w-uart:#3fcf95; --w-i2c:#3fd0d0; --w-usb:#a9b6bf; --w-spk:#c2b29e; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font:15px/1.6 var(--f-body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 64px}
+.wrap{max-width:1180px;margin:0 auto;display:grid;gap:44px}
+h1,h2,h3{font-family:var(--f-display);font-weight:600;line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,5vw,44px)}
+h2{font-size:26px}
+h3{font-size:18px}
+p{margin:0;max-width:70ch}
+.eyebrow{font:500 12px/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.sec{display:grid;gap:16px;min-width:0}
+.sec>header{display:grid;gap:6px}
+.lede{color:var(--muted);font-size:16px}
+.mono,code{font-family:var(--f-mono);font-size:.92em}
+.facts{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:4px}
+.fact{display:grid;gap:2px}
+.fact b{font:600 22px/1 var(--f-display);font-variant-numeric:tabular-nums}
+.fact span{font-size:12px;color:var(--muted)}
+.hero{display:grid;gap:14px}
+
+.diagram{border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:12px;overflow-x:auto}
+.diagram svg{display:block;width:100%;min-width:880px;height:auto}
+.diagram svg text{font-family:var(--f-body)}
+.blk{fill:var(--panel);stroke:var(--line);stroke-width:1.2}
+.blk.pi{stroke:var(--ink);stroke-width:1.6}
+.blk.ghost{stroke-dasharray:5 4}
+.bt{font-size:13.5px;font-weight:600;fill:var(--ink)}
+.bs{font-size:11px;fill:var(--muted)}
+.pin{font-family:var(--f-mono)!important;font-size:10.5px;fill:var(--ink)}
+.zone{font-family:var(--f-mono)!important;font-size:10px;letter-spacing:.12em;fill:var(--muted)}
+.w{fill:none;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}
+.w.bat{stroke:var(--w-bat)} .w.v5{stroke:var(--w-5v)} .w.pwm{stroke:var(--w-pwm)} .w.i2s{stroke:var(--w-i2s)}
+.w.uart{stroke:var(--w-uart)} .w.i2c{stroke:var(--w-i2c)} .w.usb{stroke:var(--w-usb)} .w.spk{stroke:var(--w-spk)} .w.air{stroke:var(--w-usb);stroke-dasharray:4 5}
+.w.thin{stroke-width:1.6}
+.dot{stroke:none}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--muted)}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:500 11px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:var(--code)}
+tr:last-child td{border-bottom:0}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.tag{font:500 11px var(--f-mono);padding:2px 6px;border-radius:3px;border:1px solid var(--line);white-space:nowrap}
+.tag.have{color:var(--ok);border-color:var(--ok)}
+.tag.buy{color:var(--accent);border-color:var(--accent)}
+.tag.opt{color:var(--muted)}
+.tag.new{color:var(--warn);border-color:var(--warn)}
+td[rowspan]:first-child{background:var(--code)}
+tfoot td{font-weight:600;background:var(--code)}
+
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media (max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+.card{border:1px solid var(--line);border-radius:6px;background:var(--panel);padding:16px;display:grid;gap:10px;align-content:start;min-width:0}
+.card ul,.card ol{margin:0;padding-left:20px;display:grid;gap:6px}
+.note{border-left:3px solid var(--warn);padding:10px 14px;background:var(--code);border-radius:0 4px 4px 0;font-size:14px;max-width:none}
+.note b{color:var(--warn)}
+pre{margin:0;background:var(--code);border:1px solid var(--line);border-radius:4px;padding:12px 14px;overflow-x:auto;font:13px/1.55 var(--f-mono)}
+.codehead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.copy{font:500 12px var(--f-mono);border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:3px;padding:4px 8px;cursor:pointer}
+.copy:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.small{font-size:13px;color:var(--muted)}
+</style>
+
+<div class="wrap">
+
+<section class="hero">
+  <div class="eyebrow">Animatronic EVE · v9 minimal · one switch · no resistors, no capacitors, no extra boards</div>
+  <h1>EVE minimal build: Pi 5, ESP32-C6 eyes, two B13DLM arm servos</h1>
+  <p class="lede">The simplified wiring plan. One <b>Baofeng BL-5</b> pack (7.4 V, USB-C charging, own protection) feeds one <b>toggle switch</b>. After the switch, the battery rail goes straight to both servos and to a <b>Mini560</b> 5 V step-down, which powers the Pi and the speaker amplifier. The servo signal wires go <b>directly</b> to the Pi's GPIO pins. The ESP32 eyes connect with <b>one USB cable</b> to the Pi, and the <b>Talky-138</b> mic receiver plugs into a second USB port. Nothing else.</p>
+  <div class="facts">
+    <div class="fact"><b>1 switch</b><span>the only power control</span></div>
+    <div class="fact"><b>0</b><span>resistors, capacitors, Wago blocks</span></div>
+    <div class="fact"><b>GPIO 12 · 13</b><span>arm servo signals, direct</span></div>
+    <div class="fact"><b>2 USB cables</b><span>eyes and mic receiver</span></div>
+    <div class="fact"><b>≈ 3 200–5 600 ₸</b><span>small parts, plus battery and mic</span></div>
+  </div>
+  <div class="note"><b>Removed from v8:</b> two 330 Ω signal resistors, 470 µF and 1000 µF capacitors, INA219 battery monitor, 12 mm shutdown button, Wago 221 blocks, separate servo board. Shut down in software instead (see <a href="#power">Power</a>).</div>
+</section>
+
+<section class="sec" id="diagram">
+  <header>
+    <div class="eyebrow">Connection diagram</div>
+    <h2>What connects to what</h2>
+    <p class="lede">Read power from the top left down; signals leave the Pi to the right and the bottom. Ground wires are left out of the drawing so it stays readable, but most parts need one (see the note under the diagram).</p>
+  </header>
+  <div class="diagram">
+<svg viewBox="0 0 1100 720" role="img" aria-label="Wiring diagram: a Baofeng BL-5 7.4 volt pack with built-in protection and USB-C charging feeds one toggle switch. After the switch the battery rail goes to both servos and to a Mini560 5 volt step-down; the step-down powers the Raspberry Pi 5 through a USB-C pigtail and the MAX98357 amplifier; the ESP32-C6 display connects to a Pi USB-A port by one USB cable; the Pi sends servo signals directly to the two arm servos, drives the amplifier and records from a wireless USB microphone.">
+  <text class="zone" x="20" y="14">POWER · PACK IN THE BODY</text>
+  <text class="zone" x="470" y="50">CONTROL · IN THE BASE</text>
+  <text class="zone" x="830" y="50">HEAD · BODY · AUDIO</text>
+
+  <!-- power chain -->
+  <path class="w air" d="M110 78 V110"/>
+  <path class="w bat" d="M110 174 V208"/>
+  <path class="w bat" d="M110 258 V292"/>
+  <path class="w bat" d="M110 332 V600"/>
+  <path class="w bat" d="M110 470 H240"/>
+  <circle class="dot" cx="110" cy="470" r="4.5" style="fill:var(--w-bat)"/>
+  <!-- servo rail out to two servos -->
+  <path class="w bat" d="M200 630 H232 V692 H700 V662"/>
+  <path class="w bat" d="M545 692 V662"/>
+  <circle class="dot" cx="545" cy="692" r="3.5" style="fill:var(--w-bat)"/>
+  <!-- 5 V from step-down -->
+  <path class="w v5" d="M420 470 H446 V112 H470"/>
+  <path class="w v5" d="M446 112 V36 H806 V262 H830"/>
+  <path class="w v5" d="M806 262 V528 H830"/>
+  <circle class="dot" cx="446" cy="112" r="3.5" style="fill:var(--w-5v)"/>
+  <circle class="dot" cx="806" cy="262" r="3.5" style="fill:var(--w-5v)"/>
+  <!-- USB cable to ESP32 (power + data) -->
+  <path class="w usb" d="M740 128 H830"/>
+  <!-- I2S -->
+  <path class="w i2s" d="M740 206 H830"/>
+  <path class="w i2s" d="M740 226 H830"/>
+  <path class="w i2s" d="M740 246 H830"/>
+  <!-- speaker -->
+  <path class="w spk" d="M945 274 V320"/>
+  <path class="w spk" d="M965 274 V320"/>
+  <!-- USB mic -->
+  <path class="w usb" d="M740 438 H830"/>
+  <path class="w air" d="M955 500 V466"/>
+  <!-- PWM -->
+  <path class="w pwm" d="M545 530 V600"/>
+  <path class="w pwm" d="M628 530 V566 H700 V600"/>
+
+  <!-- blocks -->
+  <rect class="blk ghost" x="20" y="22" width="180" height="56" rx="6"/>
+  <text class="bt" x="32" y="45">Phone charger 5 V</text>
+  <text class="bs" x="32" y="63">USB-C · only while charging</text>
+
+  <rect class="blk" x="20" y="110" width="180" height="64" rx="6"/>
+  <text class="bt" x="32" y="134">Baofeng BL-5 pack</text>
+  <text class="bs" x="32" y="152">7.4 V (8.4 full) · 1800 mAh</text>
+  <text class="bs" x="32" y="166">protection + USB-C built in</text>
+
+  <rect class="blk" x="20" y="208" width="180" height="50" rx="6"/>
+  <text class="bt" x="32" y="230">Battery contacts</text>
+  <text class="bs" x="32" y="247">+ and − only · T unused</text>
+
+  <rect class="blk" x="20" y="292" width="180" height="40" rx="6"/>
+  <text class="bt" x="32" y="317">Main toggle switch (only one)</text>
+
+  <rect class="blk" x="20" y="600" width="180" height="60" rx="6"/>
+  <text class="bt" x="32" y="623">Servo rail 7.4–8.4 V</text>
+  <text class="bs" x="32" y="641">solder junction · no capacitor</text>
+
+
+  <rect class="blk" x="240" y="440" width="180" height="62" rx="6"/>
+  <text class="bt" x="252" y="463">5 V 5 A step-down</text>
+  <text class="bs" x="252" y="481">Mini560 · set to 5.1 V</text>
+  <text class="bs" x="252" y="495">no capacitor</text>
+
+
+  <!-- Pi -->
+  <rect class="blk pi" x="470" y="60" width="270" height="470" rx="8"/>
+  <text class="bt" x="605" y="372" text-anchor="middle" style="font-size:17px">Raspberry Pi 5</text>
+  <text class="bs" x="605" y="392" text-anchor="middle">in the base</text>
+  <text class="bs" x="605" y="408" text-anchor="middle">EEPROM: PSU_MAX_CURRENT=5000</text>
+  <text class="pin" x="478" y="104">USB-C pigtail · 5 V in</text>
+  <text class="pin" x="732" y="124" text-anchor="end">USB-A port 1 (black, USB 2.0) →</text>
+  <text class="pin" x="732" y="144" text-anchor="end">USB-A → USB-C data cable</text>
+  <text class="pin" x="732" y="202" text-anchor="end">GPIO18 · pin 12 · BCLK</text>
+  <text class="pin" x="732" y="222" text-anchor="end">GPIO19 · pin 35 · LRC</text>
+  <text class="pin" x="732" y="242" text-anchor="end">GPIO21 · pin 40 · DIN</text>
+  <text class="pin" x="732" y="434" text-anchor="end">USB-A port 2 (black, USB 2.0)</text>
+  <text class="pin" x="545" y="522" text-anchor="middle">GPIO12·pin32</text>
+  <text class="pin" x="628" y="508" text-anchor="middle">GPIO13·pin33</text>
+
+  <!-- right column -->
+  <rect class="blk" x="830" y="60" width="250" height="84" rx="6"/>
+  <text class="bt" x="842" y="80">ESP32-C6-LCD-1.47 (head)</text>
+  <text class="bs" x="842" y="98">USB-C ← Pi USB-A: power + data</text>
+  <text class="bs" x="842" y="113">shows up as /dev/ttyACM0</text>
+  <text class="bs" x="842" y="128">5V, GND, GPIO pins: leave empty</text>
+
+  <rect class="blk" x="830" y="190" width="250" height="84" rx="6"/>
+  <text class="bt" x="842" y="210">MAX98357 I2S amp</text>
+  <text class="bs" x="842" y="228">BCLK · LRC · DIN from Pi</text>
+  <text class="bs" x="842" y="243">Vin ← 5 V · GAIN, SD open</text>
+
+  <rect class="blk" x="830" y="320" width="250" height="50" rx="6"/>
+  <text class="bt" x="842" y="342">Speaker 4 Ω 3 W (body)</text>
+  <text class="bs" x="842" y="359">to amp + / −, never to GND</text>
+
+  <rect class="blk" x="830" y="410" width="250" height="56" rx="6"/>
+  <text class="bt" x="842" y="432">Talky-138 receiver (USB-C)</text>
+  <text class="bs" x="842" y="450">via USB-C → USB-A adapter</text>
+
+  <rect class="blk ghost" x="830" y="500" width="250" height="56" rx="6"/>
+  <text class="bt" x="842" y="522">Talky-138 transmitter</text>
+  <text class="bs" x="842" y="540">clip-on · USB-C charging</text>
+  <text class="bs" x="962" y="489">2.4 GHz</text>
+
+  <rect class="blk" x="470" y="600" width="150" height="62" rx="6"/>
+  <text class="bt" x="482" y="623">Left arm</text>
+  <text class="bs" x="482" y="641">B13DLM · body</text>
+  <rect class="blk" x="625" y="600" width="150" height="62" rx="6"/>
+  <text class="bt" x="637" y="623">Right arm</text>
+  <text class="bs" x="637" y="641">B13DLM · body</text>
+  <rect class="blk ghost" x="800" y="600" width="140" height="62" rx="6"/>
+  <text class="bt" x="812" y="623" style="fill:var(--muted)">Neck: fixed</text>
+  <text class="bs" x="812" y="641">no servo · GPIO14 free</text>
+
+  <text class="bs" x="240" y="712">Servo plug: brown = GND, red = V+ (servo rail), orange = signal (Pi GPIO)</text>
+</svg>
+  </div>
+  <div class="legend">
+    <span><i style="border-color:var(--w-bat)"></i>Battery 7.4–8.4 V</span>
+    <span><i style="border-color:var(--w-5v)"></i>5 V</span>
+    <span><i style="border-color:var(--w-pwm)"></i>Servo signal (PWM)</span>
+    <span><i style="border-color:var(--w-i2s)"></i>I2S audio</span>
+    <span><i style="border-color:var(--w-usb)"></i>USB</span>
+    <span><i style="border-color:var(--w-spk)"></i>Speaker wire</span>
+  </div>
+  <p class="note"><b>Ground.</b> Join every GND to one point, the GND bus, which connects to the battery's − contact: the Mini560 input and output, the Pi (through the USB-C pigtail's black wire, plus Pi pin 34), the amp, and the brown wire of both servos. A servo signal with no shared ground makes the servo twitch or not move at all. The ESP32 needs no ground wire: it gets ground through the USB cable.</p>
+  <p class="note"><b>Where things go.</b> The BL-5 (52 × 84 × 18 mm) stands upright against the inside of <span class="mono">body_back</span>, in a printed cradle. The body is about 113 × 73 × 115 mm, so it fits easily. The Pi 5, step-down, amp and the soldered junctions lie flat in the base (about 134 mm across and 36 mm high inside). The two battery wires, about 20 cm of 18 AWG, run down from the body into the base.</p>
+</section>
+
+<section class="sec" id="build">
+  <header>
+    <div class="eyebrow">Build order</div>
+    <h2>Connecting everything, step by step</h2>
+    <p class="lede">Connect with the battery removed, in this order. With no fuse, the multimeter checks are what protect the parts, so don't skip them. There are no connector blocks: join wires by soldering and cover every joint with heat-shrink tubing.</p>
+  </header>
+  <div class="two">
+    <div class="card">
+      <h3>Stage 1 · Main power</h3>
+      <ol>
+        <li>Charge the BL-5 through its own USB-C port, switch off. Use only its <span class="mono">+</span> and <span class="mono">−</span> contacts; leave <span class="mono">T</span> empty.</li>
+        <li>BL-5 <b>+</b> → main switch terminal 1.</li>
+        <li>Switch terminal 2 → <b>SERVO+ rail</b>, and the same terminal → <b>Mini560 VIN+</b>.</li>
+        <li>BL-5 <b>−</b> → <b>COMMON GROUND</b>. From common ground: Mini560 VIN−, both servo brown wires, Pi pin 34, MAX98357 GND.</li>
+      </ol>
+      <p class="small">"SERVO+ rail" and "COMMON GROUND" are just soldered junctions of those wires, sleeved with heat shrink.</p>
+      <h3>Stage 2 · 5 V rail</h3>
+      <ol start="5">
+        <li>Set the Mini560 output to <b>5.1 V</b> before the Pi is connected (battery in, switch on, measure, switch off).</li>
+        <li>Mini560 VOUT+ → Pi USB-C pigtail red, and → MAX98357 VIN.</li>
+        <li>Mini560 VOUT− → Pi USB-C pigtail black, and → MAX98357 GND.</li>
+        <li><b>Nothing from the 5 V output goes to the ESP32's 5 V pin.</b> It is powered by its USB cable.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h3>Stage 3 · Servos</h3>
+      <ol start="9">
+        <li>Left servo orange → Pi <b>pin 32</b> (GPIO12). Right servo orange → Pi <b>pin 33</b> (GPIO13). Direct, no resistors.</li>
+        <li>Both brown wires → common ground. Pi pin 34 → common ground.</li>
+        <li>Both red wires → SERVO+ rail (7.4–8.4 V).</li>
+        <li><b>Never</b> connect a servo red wire to Pi pin 1, 2, 4 or any 5 V / 3.3 V pin. The Pi sends only the PWM signal; the battery supplies the motor current.</li>
+      </ol>
+      <h3>Stage 4 · Audio, eyes, mic</h3>
+      <ol start="13">
+        <li>MAX98357: BCLK → pin 12, LRC → pin 35, DIN → pin 40. GAIN and SD stay open.</li>
+        <li>Speaker wire 1 → amp +, wire 2 → amp −. Neither to ground or 5 V.</li>
+        <li>Pi black USB-A port 1 → USB-A→USB-C data cable → ESP32 USB-C port. Nothing on its 5V, GND or GPIO pins.</li>
+        <li>Pi black USB-A port 2 → USB-C→USB-A adapter → Talky-138 receiver. Leave the blue USB 3 ports empty.</li>
+      </ol>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Stage 5 · Before first power-up</h3>
+    <ol start="17">
+      <li>Battery removed, multimeter on continuity (beep): <b>SERVO+ to common ground</b>, <b>Mini560 5 V output to ground</b>, and <b>Pi pin 2 to pin 6</b>. None may beep.</li>
+      <li>Insert the battery, switch on, and check the Mini560 output reads <b>5.0–5.2 V</b>. Only then plug the Pi USB-C pigtail in.</li>
+      <li>Add the PWM overlay and EEPROM setting from <a href="#setup">Pi setup</a>, reboot, and check <span class="mono">pinctrl get 12-13</span> and <span class="mono">ls /sys/class/pwm</span>.</li>
+      <li>Run the tests in this order: <span class="mono">aplay -l</span> and a sound, <span class="mono">eyes_test.py</span>, <span class="mono">mic_test.py</span>. Then <span class="mono">calib.py 0</span> and <span class="mono">1</span> with the arms off the servos.</li>
+      <li>Secure everything: zip ties on every servo lead so arm movement can't pull it loose, orange signal wires kept away from battery +, ground and metal, no bare wire anywhere.</li>
+    </ol>
+    <p class="note"><b>If it all goes dark:</b> the pack's protection has cut off. Switch off, look for a short or a stalled arm, then plug a phone charger into the pack for a few seconds to reset it.</p>
+  </div>
+</section>
+
+<section class="sec" id="pinout">
+  <header>
+    <div class="eyebrow">Full pin-out</div>
+    <h2>Every module, every pin</h2>
+    <p class="lede">Each row is one wire. "Common ground" and "SERVO+" are soldered junctions.</p>
+  </header>
+  <div class="tbl"><table>
+    <thead><tr><th>Module</th><th>Pin</th><th>Connects to</th></tr></thead>
+    <tbody>
+      <tr><td rowspan="3"><b>BL-5 pack</b></td><td class="mono">+</td><td>Switch terminal 1</td></tr>
+      <tr><td class="mono">−</td><td>Common ground</td></tr>
+      <tr><td class="mono">T / USB-C</td><td>T unused. USB-C only for charging, switch off.</td></tr>
+      <tr><td rowspan="2"><b>Main switch</b></td><td class="mono">1</td><td>Battery +</td></tr>
+      <tr><td class="mono">2</td><td>SERVO+ rail and Mini560 VIN+</td></tr>
+      <tr><td rowspan="4"><b>Mini560</b></td><td class="mono">VIN+</td><td>Switch terminal 2</td></tr>
+      <tr><td class="mono">VIN−</td><td>Common ground</td></tr>
+      <tr><td class="mono">VOUT+</td><td>Pi USB-C pigtail red, MAX98357 VIN</td></tr>
+      <tr><td class="mono">VOUT−</td><td>Pi USB-C pigtail black, MAX98357 GND</td></tr>
+      <tr><td rowspan="3"><b>Left servo</b></td><td>Orange</td><td>Pi pin 32 (GPIO12)</td></tr>
+      <tr><td>Red</td><td>SERVO+ rail</td></tr>
+      <tr><td>Brown</td><td>Common ground</td></tr>
+      <tr><td rowspan="3"><b>Right servo</b></td><td>Orange</td><td>Pi pin 33 (GPIO13)</td></tr>
+      <tr><td>Red</td><td>SERVO+ rail</td></tr>
+      <tr><td>Brown</td><td>Common ground</td></tr>
+      <tr><td><b>Raspberry Pi</b></td><td>Pin 34</td><td>Common ground</td></tr>
+      <tr><td rowspan="8"><b>MAX98357</b></td><td class="mono">VIN</td><td>Mini560 VOUT+</td></tr>
+      <tr><td class="mono">GND</td><td>Mini560 VOUT− / common ground</td></tr>
+      <tr><td class="mono">BCLK</td><td>Pi pin 12 (GPIO18)</td></tr>
+      <tr><td class="mono">LRC</td><td>Pi pin 35 (GPIO19)</td></tr>
+      <tr><td class="mono">DIN</td><td>Pi pin 40 (GPIO21)</td></tr>
+      <tr><td class="mono">GAIN, SD</td><td>Leave unconnected</td></tr>
+      <tr><td class="mono">Speaker +</td><td>Speaker wire 1</td></tr>
+      <tr><td class="mono">Speaker −</td><td>Speaker wire 2</td></tr>
+      <tr><td rowspan="2"><b>ESP32-C6 eyes</b></td><td class="mono">USB-C</td><td>Pi USB-A port 1 (black) via USB-A→USB-C data cable: power, ground, data</td></tr>
+      <tr><td>5V, GND, GPIO</td><td>Leave empty</td></tr>
+      <tr><td><b>Talky-138 receiver</b></td><td class="mono">USB-C</td><td>USB-C→USB-A adapter → Pi USB-A port 2 (black)</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small">Never wire the ESP32's 5V pin to anything while its USB cable is plugged into the Pi.</p>
+</section>
+
+<section class="sec" id="pins">
+  <header>
+    <div class="eyebrow">Pi 5 pin map</div>
+    <h2>Every wire on the Pi header</h2>
+    <p class="lede">The servos use GPIO12 and 13 (PWM channels 0 and 1). The amplifier uses GPIO18, 19 and 21. The ESP32 and mic are on USB, so everything else is free.</p>
+  </header>
+  <div class="tbl"><table>
+    <thead><tr><th class="num">Pin</th><th>GPIO</th><th>Job</th><th>Connects to</th></tr></thead>
+    <tbody>
+      <tr><td class="num">32</td><td class="mono">GPIO12</td><td><span class="sw" style="background:var(--w-pwm)"></span>Servo signal</td><td>Left servo orange, direct</td></tr>
+      <tr><td class="num">33</td><td class="mono">GPIO13</td><td><span class="sw" style="background:var(--w-pwm)"></span>Servo signal</td><td>Right servo orange, direct</td></tr>
+      <tr><td class="num">34</td><td>GND</td><td>Ground</td><td>Common ground</td></tr>
+      <tr><td class="num">12</td><td class="mono">GPIO18</td><td><span class="sw" style="background:var(--w-i2s)"></span>I2S BCLK</td><td>MAX98357 BCLK</td></tr>
+      <tr><td class="num">35</td><td class="mono">GPIO19</td><td><span class="sw" style="background:var(--w-i2s)"></span>I2S LRCLK</td><td>MAX98357 LRC</td></tr>
+      <tr><td class="num">40</td><td class="mono">GPIO21</td><td><span class="sw" style="background:var(--w-i2s)"></span>I2S DOUT</td><td>MAX98357 DIN</td></tr>
+      <tr><td class="num">1, 2, 4</td><td>3.3 V / 5 V</td><td>Not used</td><td><b>Never</b> a servo red wire</td></tr>
+      <tr><td class="num">USB-A 1</td><td>—</td><td><span class="sw" style="background:var(--w-usb)"></span>USB 2.0 (black)</td><td>ESP32-C6 eyes</td></tr>
+      <tr><td class="num">USB-A 2</td><td>—</td><td><span class="sw" style="background:var(--w-usb)"></span>USB 2.0 (black)</td><td>Mic receiver, via USB-C→USB-A adapter</td></tr>
+      <tr><td class="num">USB 3 ×2</td><td>—</td><td>Blue ports</td><td>Empty: USB 3 noise disturbs the 2.4 GHz mic</td></tr>
+      <tr><td class="num">USB-C</td><td>—</td><td>Power in</td><td>Mini560 output via pigtail (red VOUT+, black VOUT−)</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="sec" id="power">
+  <header>
+    <div class="eyebrow">Power</div>
+    <h2>Battery, switch and shutdown</h2>
+  </header>
+  <div class="two">
+    <div class="card">
+      <h3>Power wiring, in order</h3>
+      <div class="tbl" style="border:0"><table>
+        <thead><tr><th>From</th><th>To</th></tr></thead>
+        <tbody>
+          <tr><td>BL-5 +</td><td>Switch terminal 1</td></tr>
+          <tr><td>Switch terminal 2</td><td>SERVO+ rail and Mini560 VIN+</td></tr>
+          <tr><td>BL-5 −</td><td>Common ground: Mini560 VIN−, servo browns, Pi pin 34, amp GND</td></tr>
+          <tr><td>Mini560 VOUT</td><td>Pi USB-C pigtail and amp VIN / GND</td></tr>
+          <tr><td>Pi USB-A port 1</td><td>ESP32 (eyes get 5 V through the cable)</td></tr>
+          <tr><td>Phone charger</td><td>BL-5 USB-C port, robot switched off</td></tr>
+        </tbody>
+      </table></div>
+      <p class="small">The B13DLM is rated 4.8–8.4 V, so it runs straight from the pack. The pack has its own protection and charging: no BMS, charger board, cell holder or fuse.</p>
+    </div>
+    <div class="card">
+      <h3>Runtime estimate</h3>
+      <p class="small">Typical total draw is about 5–8 W (Pi 3–9 W, eyes 0.7 W, arms 0.7–2 W, amp 0.5 W). The BL-5 holds about 13 Wh, so expect <b>1½–2 hours</b>, closer to 1½ with a cheap copy. A second charged pack doubles that. With no battery monitor, switch off and recharge at about 1½ hours rather than running it flat.</p>
+    </div>
+  </div>
+  <div class="card">
+    <div class="codehead"><h3>Shutdown without a button</h3><button class="copy" id="copy-sd" data-for="sd" type="button">Copy</button></div>
+<pre id="sd">sudo shutdown -h now</pre>
+    <p class="small">Wait until the Pi's green activity LED stops blinking, then flip the main switch off. <b>Do not flip the switch while the Pi is running</b>: cutting power can corrupt the SD card.</p>
+  </div>
+  <p class="note"><b>Charging and supplies.</b> Charge the BL-5 only through its own USB-C port, with the main switch off. Never connect a wall charger and battery power to the Pi at the same time. If EVE suddenly goes dark when both arms push against something, the pack's protection has tripped: soften the motion in software and reset by charging for a few seconds.</p>
+</section>
+
+<section class="sec" id="parts">
+  <header>
+    <div class="eyebrow">Parts</div>
+    <h2>What to use</h2>
+    <p class="lede">Prices are rough Kaspi / AliExpress estimates in tenge. Check before buying.</p>
+  </header>
+  <div class="tbl"><table>
+    <thead><tr><th></th><th>Part</th><th class="num">Qty</th><th class="num">≈ ₸</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td><span class="tag have">have</span></td><td>Raspberry Pi 5, ESP32-C6-LCD-1.47-M, 2 × B13DLM V2, 4 Ω 3 W speaker, MAX98357</td><td class="num">—</td><td class="num">—</td><td>Core parts.</td></tr>
+      <tr><td><span class="tag buy">buy</span></td><td><b>Baofeng BL-5</b> 7.4 V 1800 mAh, <b>TYPE-C</b></td><td class="num">1 (2 to swap)</td><td class="num">check Kaspi</td><td>Battery with protection and USB-C charging.</td></tr>
+      <tr><td><span class="tag buy">buy</span></td><td><b>Defender Talky-138</b> wireless lavalier, USB-C receiver</td><td class="num">1</td><td class="num">check Kaspi</td><td>The mic.</td></tr>
+      <tr><td><span class="tag buy">buy</span></td><td>One main toggle switch, 12 V DC, 15–20 A</td><td class="num">1</td><td class="num">300–800</td><td>The only switch.</td></tr>
+      <tr><td><span class="tag have">arduparts</span></td><td>Mini560 step-down, 5 V version, 5 A</td><td class="num">1</td><td class="num">≈ 900</td><td>Powers the Pi and the amp.</td></tr>
+      <tr><td><span class="tag buy">buy</span></td><td>USB-C power pigtail for the Pi</td><td class="num">1</td><td class="num">300–600</td><td>5 V into the Pi.</td></tr>
+      <tr><td><span class="tag buy">buy</span></td><td>USB-C (female) → USB-A adapter, with data</td><td class="num">1</td><td class="num">300–800</td><td>Mic receiver into the Pi.</td></tr>
+      <tr><td><span class="tag buy">buy</span></td><td>Short USB-A → USB-C <b>data</b> cable, 20–30 cm</td><td class="num">1</td><td class="num">500–1 000</td><td>ESP32 power and data.</td></tr>
+      <tr><td><span class="tag buy">buy</span></td><td>2 spring battery contacts (old AA holder), if not soldering to the pack</td><td class="num">2</td><td class="num">100–300</td><td>Printed battery cradle.</td></tr>
+      <tr><td><span class="tag buy">buy</span></td><td>Wire (18 AWG power, 26 AWG signal), heat-shrink tubing, zip ties</td><td class="num">—</td><td class="num">800–1 200</td><td>All wiring and strain relief.</td></tr>
+    </tbody>
+    <tfoot><tr><td></td><td>Total, small parts</td><td></td><td class="num">≈ 3 200–5 600</td><td>Plus the BL-5 and Talky-138</td></tr></tfoot>
+  </table></div>
+  <div class="card"><h3>Not needed in v9</h3>
+    <p class="small">Two 330 Ω servo resistors · 470 µF capacitor on the 5 V rail · 1000 µF capacitor on the servo rail · INA219 battery monitor · 12 mm tact shutdown button · Wago 221 connectors or terminal strips · separate servo controller board.</p></div>
+</section>
+
+<section class="sec" id="audio">
+  <header>
+    <div class="eyebrow">Audio</div>
+    <h2>Speaker and wireless mic</h2>
+    <p class="lede">The speaker gets its sound from the Pi as a digital I2S signal, and the MAX98357 turns that into power for the speaker. The mic needs no wiring to the Pi at all: the Defender Talky-138 clip-on transmitter sends sound by radio to its USB-C receiver, which the Pi sees as a USB microphone.</p>
+  </header>
+
+  <div class="two">
+    <div class="card">
+      <h3>MAX98357 amp, pin by pin</h3>
+      <div class="tbl" style="border:0"><table>
+        <thead><tr><th>Amp pin</th><th>Connect to</th><th>Wire</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">Vin</td><td>5 V step-down OUT+</td><td>22–24 AWG red</td></tr>
+          <tr><td class="mono">GND</td><td>Common ground (or Pi pin 6)</td><td>22–24 AWG black</td></tr>
+          <tr><td class="mono">BCLK</td><td>Pi pin 12 (GPIO18)</td><td>26 AWG / jumper</td></tr>
+          <tr><td class="mono">LRC</td><td>Pi pin 35 (GPIO19)</td><td>26 AWG / jumper</td></tr>
+          <tr><td class="mono">DIN</td><td>Pi pin 40 (GPIO21)</td><td>26 AWG / jumper</td></tr>
+          <tr><td class="mono">GAIN</td><td>Leave open = 9 dB</td><td>—</td></tr>
+          <tr><td class="mono">SD</td><td>Leave open = on, left + right mixed</td><td>—</td></tr>
+          <tr><td class="mono">+ / −</td><td>Speaker + / − (screw terminal)</td><td>22 AWG twisted pair</td></tr>
+        </tbody>
+      </table></div>
+      <p class="small">If the sound is too quiet, connect GAIN to GND (12 dB). If it distorts, connect GAIN to Vin (6 dB).</p>
+    </div>
+    <div class="card">
+      <h3>Speaker 4 Ω 3 W</h3>
+      <ul>
+        <li>Solder the two speaker wires to the amp's + and − terminal. Neither wire may touch ground or the 5 V rail: the amp drives both sides, and shorting either one can kill it.</li>
+        <li>Polarity only matters for sound quality. If the speaker has a red dot or a "+", put that on amp +.</li>
+        <li>Mount the amp next to the Pi so the three I2S wires stay under about 20 cm. The speaker wires can run 50 cm or more to the body.</li>
+        <li>Fix the speaker behind a grille of small holes in EVE's body, with the back of the speaker closed in. An open back cancels the bass and sounds thin.</li>
+        <li>Twist the speaker wires together and route them away from the servo leads and the battery wires to avoid buzzing.</li>
+        <li>Keep the software volume at about 80 % or below so the speaker doesn't distort.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="two">
+    <div class="card">
+      <h3>Wireless mic: what goes where</h3>
+      <div class="tbl" style="border:0"><table>
+        <thead><tr><th>Part</th><th>Connect to</th><th>Where it sits</th></tr></thead>
+        <tbody>
+          <tr><td>USB-C receiver</td><td>USB-C → USB-A adapter → any Pi USB-A port</td><td>On the Pi, in the base</td></tr>
+          <tr><td>Clip-on transmitter</td><td>Nothing (radio, 2.4 GHz)</td><td>Head, or behind a small hole in the base</td></tr>
+        </tbody>
+      </table></div>
+      <p class="small">Pair the transmitter and receiver once on the bench (most kits pair on their own when both are switched on) before you build them in.</p>
+    </div>
+    <div class="card">
+      <h3>Defender Talky-138: specs and what they mean here</h3>
+      <div class="tbl" style="border:0"><table>
+        <thead><tr><th>Spec</th><th>What it means for EVE</th></tr></thead>
+        <tbody>
+          <tr><td>Wireless, 2 transmitters + 1 receiver</td><td>Use one transmitter on EVE and keep the other as a spare. The kit links to its own receiver. <b>Don't pair it with the Pi's Bluetooth.</b></td></tr>
+          <tr><td>Receiver plug</td><td>Buy the <b>USB-C (Type-C)</b> version. It goes into the Pi through a USB-C → USB-A adapter. A Lightning version won't work.</td></tr>
+          <tr><td>Unidirectional</td><td>It hears mostly what it points at. Aim it at people and keep its back towards EVE's speaker: that cuts down EVE hearing herself.</td></tr>
+          <tr><td>Sensitivity 42 dB (−42 dB)</td><td>A little less sensitive than a typical clip-on. Voices from 1 m sound quiet, so set the capture level to 90–100 %.</td></tr>
+          <tr><td>20–20 000 Hz, 2200 Ω</td><td>Full-range sound. Record at 48 kHz and convert to 16 kHz for speech recognition (<span class="mono">mic_test.py</span> does this).</td></tr>
+          <tr><td>USB-C charging on each transmitter</td><td>Charge with a normal 5 V phone charger.</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+
+  <div class="two">
+    <div class="card">
+      <h3>Mic setup, step by step</h3>
+      <ol>
+        <li>Charge the transmitter with a normal 5 V phone charger (not a fast charger).</li>
+        <li>Plug the USB-C receiver into the USB-C → USB-A adapter, and the adapter into any Pi USB-A port.</li>
+        <li>Switch the transmitter on and wait for its LED to stay lit: that means it's linked to the receiver.</li>
+        <li>On the Pi, run the commands on the right. The receiver should appear as a new sound card. Note its name (shown here as <span class="mono">MIC</span>).</li>
+        <li>Put that name into <span class="mono">~/.asoundrc</span> (below), set the capture level and record a test.</li>
+        <li>Run <span class="mono">mic_test.py</span>, stand where people will talk to EVE, and check that speech reaches about −35 dB or louder.</li>
+        <li>Then fix the transmitter in place: front of the head or chest, at least 15–20 cm from the speaker and away from the arm servos, so EVE doesn't hear her own voice or motor whine.</li>
+        <li>Charge it from a phone charger, and connect the Pi to Wi-Fi on 5 GHz so the two radios don't interfere.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <div class="codehead"><h3>Find and test the receiver</h3><button class="copy" id="copy-c6" data-for="c6" type="button">Copy</button></div>
+<pre id="c6">lsusb                 # a new "Audio" device appears
+arecord -l            # e.g. card 2: MIC [USB Audio Device]
+
+# which sample rates and channels it supports
+arecord -D hw:CARD=MIC,DEV=0 --dump-hw-params -d 1 /dev/null
+
+alsamixer -c MIC      # F4, raise Mic capture to 70–80 %
+
+arecord -D plughw:CARD=MIC,DEV=0 -f S16_LE -r 48000 -c 1 -d 5 mic.wav
+aplay mic.wav</pre>
+      <div class="codehead"><h3>mic_test.py: live level meter</h3><button class="copy" id="copy-c7" data-for="c7" type="button">Copy</button></div>
+<pre id="c7">import sounddevice as sd, numpy as np
+
+NAME = "USB"        # part of the name from: python3 -m sounddevice
+RATE = 48000        # the receiver's own rate
+BLOCK = 4800        # 0.1 s
+speaking = False    # set True while EVE talks, so she doesn't hear herself
+
+def find_mic(name):
+    for i, d in enumerate(sd.query_devices()):
+        if name.lower() in d["name"].lower() and d["max_input_channels"] > 0:
+            return i
+    raise SystemExit("No mic named " + name)
+
+def to_16k(block):  # 48 kHz -> 16 kHz: average every 3 samples
+    return block.reshape(-1, 3).mean(axis=1)
+
+with sd.InputStream(device=find_mic(NAME), samplerate=RATE,
+                    channels=1, dtype="int16", blocksize=BLOCK) as s:
+    print("Talk to EVE... Ctrl+C to stop")
+    while True:
+        block, _ = s.read(BLOCK)
+        if speaking:
+            continue
+        audio = to_16k(block[:, 0].astype(np.float32))
+        db = 20 * np.log10(np.sqrt(np.mean(audio ** 2)) / 32768 + 1e-9)
+        bar = "#" * int(max(0, db + 60))
+        print(f"{db:6.1f} dB " + bar.ljust(60),
+              "VOICE" if db > -35 else "     ", end="\r")</pre>
+      <p class="small">If the receiver only records in stereo, set <span class="mono">channels=2</span>; the code already takes the first channel. The 16 kHz audio in <span class="mono">audio</span> is what you pass on to speech recognition.</p>
+    </div>
+  </div>
+
+  <div class="two">
+    <div class="card">
+      <div class="codehead"><h3>Make them the default sound devices</h3><button class="copy" id="copy-c4" data-for="c4" type="button">Copy</button></div>
+<pre id="c4"># ~/.asoundrc  (Raspberry Pi OS Lite / plain ALSA)
+# Replace MIC with the receiver's name from: arecord -l
+pcm.!default {
+  type asym
+  playback.pcm "speaker"
+  capture.pcm  "mic"
+}
+pcm.speaker {
+  type plug
+  slave.pcm "spkvol"
+}
+pcm.spkvol {
+  type softvol
+  slave.pcm "hw:CARD=MAX98357A,DEV=0"
+  control { name "Speaker"; card MAX98357A }
+}
+pcm.mic {
+  type plug
+  slave.pcm "hw:CARD=MIC,DEV=0"
+}</pre>
+      <p class="small">The MAX98357 has no volume knob of its own, so the <span class="mono">softvol</span> part adds one called "Speaker". Using card names instead of numbers stops the devices swapping places after a reboot. On the Desktop image (PipeWire), pick the devices with <span class="mono">wpctl status</span> and <span class="mono">wpctl set-default</span> instead.</p>
+      <div class="codehead"><h3>Volume and mic level</h3><button class="copy" id="copy-c5" data-for="c5" type="button">Copy</button></div>
+<pre id="c5">speaker-test -c 2 -t wav -l 1   # creates the Speaker control
+amixer sset Speaker 80%
+alsamixer -c MIC                # F4 = capture level, start near 70 %
+arecord -d 5 -f S16_LE -r 16000 test.wav &amp;&amp; aplay test.wav</pre>
+    </div>
+    <div class="card">
+    <h3>If something doesn't work</h3>
+    <div class="tbl" style="border:0"><table>
+      <thead><tr><th>Symptom</th><th>Likely cause and fix</th></tr></thead>
+      <tbody>
+        <tr><td>No sound, amp not in <span class="mono">aplay -l</span></td><td><span class="mono">dtoverlay=max98357a</span> missing from config.txt, or no reboot after adding it.</td></tr>
+        <tr><td>Card shows up, but no sound</td><td>BCLK and LRC swapped, or DIN on the wrong pin. Check pins 12, 35 and 40.</td></tr>
+        <tr><td>Buzz or hum that follows the servos</td><td>Amp GND not on the common ground, or speaker wires running next to servo leads.</td></tr>
+        <tr><td>Crackle at high volume</td><td>Volume above about 80 %, or GAIN too high. Lower one of them.</td></tr>
+        <tr><td>Eyes missing from <span class="mono">/dev/serial/by-id/</span></td><td>Charge-only cable (try the one you flash with), or "USB CDC On Boot" was off when you flashed. Check <span class="mono">lsusb</span> for "Espressif".</td></tr>
+        <tr><td>Eyes reset or go blank when a script starts</td><td>The port's DTR/RTS lines reset the ESP32. Open the port with both set to False, as in <span class="mono">eyes_test.py</span>.</td></tr>
+        <tr><td>Mic missing from <span class="mono">arecord -l</span></td><td>Receiver needs a data adapter, not a charge-only one. Try another adapter or port; if it still doesn't appear, use the mini-jack receiver with a USB sound card.</td></tr>
+        <tr><td>Mic records silence</td><td>Transmitter off, flat or not paired, or capture level at 0 in <span class="mono">alsamixer</span>.</td></tr>
+        <tr><td>Mic cuts in and out</td><td>Pi Wi-Fi on 2.4 GHz, or the transmitter inside a metal part. Move the Pi to 5 GHz Wi-Fi.</td></tr>
+        <tr><td>Voices from 1 m are too quiet</td><td>Normal for a clip-on. Raise capture to 90–100 %, aim the transmitter at people, try noise reduction off.</td></tr>
+        <tr><td>EVE reacts to her own voice</td><td>Transmitter too near the speaker, or the mic isn't muted while she talks (<span class="mono">speaking = True</span>).</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+  </div>
+</section>
+
+<section class="sec" id="servos">
+  <header>
+    <div class="eyebrow">Arm servos</div>
+    <h2>Adding, connecting and coding the two arms</h2>
+    <p class="lede">Each B13DLM has three wires. Power comes from the switched battery rail, and only the thin signal wire goes to the Pi. Calibrate each arm once, then the code moves them by position from 0 (down) to 100 (up), with smooth starts and stops that are easier on the battery.</p>
+  </header>
+
+  <div class="two">
+    <div class="card">
+      <h3>Wiring, step by step</h3>
+      <ol>
+        <li>Join both servo red wires and switch terminal 2 into the SERVO+ rail (a soldered junction, sleeved in heat shrink). Join both brown wires into common ground the same way.</li>
+        <li>Plug in each servo: <b>brown → GND</b>, <b>red → V+</b>, <b>orange → signal</b>. Use servo extension leads to reach the arms.</li>
+        <li>Run each orange signal wire <b>directly</b> to the Pi, no resistor: left arm → <b>pin 32</b> (GPIO12), right arm → <b>pin 33</b> (GPIO13).</li>
+        <li>Run one ground wire from common ground to Pi <b>pin 34</b>, right next to the signal pins.</li>
+        <li>Never connect a servo's red wire to the Pi's 5 V or 3.3 V pins.</li>
+        <li>Fix the leads with zip ties or hot glue so arm movement can't pull them out.</li>
+      </ol>
+      <p class="small">Keep the orange signal wires away from battery + and metal parts.</p>
+    </div>
+    <div class="card">
+      <h3>Before fitting the arms: centre and calibrate</h3>
+      <ol>
+        <li>Leave the arm off the servo. Run <span class="mono">python3 calib.py 0</span>: the left servo moves to 1500 µs, its centre.</li>
+        <li>Fit the horn and arm so this centre is halfway between EVE's arm down and arm up.</li>
+        <li>Type <span class="mono">-</span> until the arm rests at its down position. Write the number down: that's <span class="mono">down_us</span>. If the servo buzzes, it's pressing on the body: go back 20 µs.</li>
+        <li>Type <span class="mono">+</span> until the arm is at its highest position. Write it down: <span class="mono">up_us</span>.</li>
+        <li>Repeat for the right arm with <span class="mono">python3 calib.py 1</span>. It's mirrored, so its down_us is usually bigger than up_us. That's fine.</li>
+        <li>Put the four numbers into <span class="mono">eve_arms.py</span>.</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="two">
+    <div class="card">
+      <div class="codehead"><h3>Turn on hardware PWM</h3><button class="copy" id="copy-c8" data-for="c8" type="button">Copy</button></div>
+<pre id="c8"># add to /boot/firmware/config.txt, then reboot
+dtoverlay=pwm-2chan,pin=12,func=4,pin2=13,func2=4
+
+# after the reboot, check:
+pinctrl get 12-13    # should show PWM0_CHAN0 and PWM0_CHAN1
+ls /sys/class/pwm/   # a pwmchip appears (its number varies)</pre>
+      <p class="small">Hardware PWM gives steady, jitter-free arms. GPIO12 is channel 0 and GPIO13 is channel 1. If you get "Permission denied" from the scripts, run them with <span class="mono">sudo</span>.</p>
+      <div class="codehead"><h3>Fallback: quick test with lgpio</h3><button class="copy" id="copy-c2" data-for="c2" type="button">Copy</button></div>
+<pre id="c2">import lgpio, time
+h = lgpio.gpiochip_open(0)   # older Pi 5 images: 4
+for pin in (12, 13):
+    lgpio.gpio_claim_output(h, pin)
+    lgpio.tx_servo(h, pin, 1500)   # centre
+time.sleep(2)</pre>
+      <p class="small">Use this only if the PWM overlay doesn't work on your OS release. It needs no setup, but the arms may twitch slightly.</p>
+    </div>
+    <div class="card">
+      <div class="codehead"><h3>calib.py</h3><button class="copy" id="copy-c10" data-for="c10" type="button">Copy</button></div>
+<pre id="c10">import sys
+from eve_arms import find_pwmchip, Servo
+
+ch = int(sys.argv[1])               # 0 = left, 1 = right
+s = Servo(find_pwmchip(), ch, 500, 2500)
+us = 1500
+s.pulse(us)
+steps = {"+": 10, "-": -10, "++": 50, "--": -50}
+print("Type + or - (10 µs), ++ or -- (50 µs), q to quit")
+while True:
+    key = input(f"{us} µs > ").strip()
+    if key == "q":
+        break
+    us = max(500, min(2500, us + steps.get(key, 0)))
+    s.pulse(us)
+s.relax()</pre>
+      <p class="small">Keep <span class="mono">calib.py</span> in the same folder as <span class="mono">eve_arms.py</span>. It allows 500–2500 µs, so step slowly near the ends and stop if the servo buzzes.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="codehead"><h3>eve_arms.py: the arm module</h3><button class="copy" id="copy-c9" data-for="c9" type="button">Copy</button></div>
+<pre id="c9">#!/usr/bin/env python3
+"""EVE arm servos on Pi 5 hardware PWM. GPIO12 = left (ch 0), GPIO13 = right (ch 1)."""
+import glob, math, os, random, time
+
+PERIOD_NS = 20_000_000              # 50 Hz servo frame
+
+# ---- your numbers from calib.py ----
+LEFT_DOWN_US,  LEFT_UP_US  = 1000, 2000
+RIGHT_DOWN_US, RIGHT_UP_US = 2000, 1000
+
+
+def find_pwmchip():
+    # The Pi 5's PWM0 block lives at 1f00098000; the pwmchip number changes between kernels
+    for chip in glob.glob("/sys/class/pwm/pwmchip*"):
+        if "1f00098000.pwm" in os.path.realpath(chip):
+            return chip
+    raise RuntimeError("PWM not found: add dtoverlay=pwm-2chan to config.txt and reboot")
+
+
+def _write(path, value):
+    with open(path, "w") as f:
+        f.write(str(value))
+
+
+class Servo:
+    def __init__(self, chip, channel, down_us, up_us):
+        self.path = f"{chip}/pwm{channel}"
+        if not os.path.exists(self.path):
+            _write(f"{chip}/export", channel)
+            time.sleep(0.2)             # give the system time to create the files
+        _write(f"{self.path}/period", PERIOD_NS)
+        self.down_us, self.up_us = down_us, up_us
+        self.pos = None
+
+    def pulse(self, us):
+        _write(f"{self.path}/duty_cycle", int(us * 1000))
+        _write(f"{self.path}/enable", 1)
+
+    def set(self, pos):                 # 0 = arm down, 100 = arm up
+        pos = max(0, min(100, pos))
+        self.pulse(self.down_us + (self.up_us - self.down_us) * pos / 100)
+        self.pos = pos
+
+    def relax(self):                    # stop pulses: no buzzing, less battery
+        _write(f"{self.path}/enable", 0)
+
+
+def move(targets, seconds=0.6):
+    """Move several arms together with a smooth start and stop. targets = {servo: pos}"""
+    start = {s: (s.pos if s.pos is not None else p) for s, p in targets.items()}
+    steps = max(1, int(seconds * 50))
+    for i in range(1, steps + 1):
+        k = (1 - math.cos(math.pi * i / steps)) / 2       # ease in and out
+        for s, p in targets.items():
+            s.set(start[s] + (p - start[s]) * k)
+        time.sleep(seconds / steps)
+
+
+chip = find_pwmchip()
+LEFT = Servo(chip, 0, LEFT_DOWN_US, LEFT_UP_US)
+RIGHT = Servo(chip, 1, RIGHT_DOWN_US, RIGHT_UP_US)
+
+
+# ---- gestures ----
+def rest():
+    move({LEFT: 0, RIGHT: 0}, 0.8)
+
+def raise_both():
+    move({LEFT: 90, RIGHT: 90}, 0.8)
+
+def wave(arm=RIGHT, times=3):
+    move({arm: 80}, 0.5)
+    for _ in range(times):
+        move({arm: 60}, 0.3)
+        move({arm: 95}, 0.3)
+    move({arm: 0}, 0.6)
+
+def shrug():
+    move({LEFT: 35, RIGHT: 35}, 0.4)
+    time.sleep(0.4)
+    rest()
+
+def talk(seconds=3):
+    """Small random arm moves while EVE speaks."""
+    end = time.time() + seconds
+    while time.time() &lt; end:
+        move({LEFT: random.randint(5, 30), RIGHT: random.randint(5, 30)}, 0.5)
+    rest()
+
+def relax_all():
+    LEFT.relax()
+    RIGHT.relax()
+
+
+if __name__ == "__main__":
+    LEFT.set(0)
+    RIGHT.set(0)
+    time.sleep(0.5)
+    try:
+        wave()
+        raise_both()
+        time.sleep(0.5)
+        shrug()
+        talk(3)
+    finally:
+        relax_all()</pre>
+    <p class="small">Use it from your main program with <span class="mono">import eve_arms</span>, then <span class="mono">eve_arms.wave()</span>, <span class="mono">eve_arms.talk(2)</span> and so on. Call <span class="mono">relax_all()</span> when EVE is idle: the arms stay where they are (the gears hold them), the servos stop buzzing and the battery lasts longer. The smooth starts also keep current peaks inside the battery's protection limit.</p>
+  </div>
+</section>
+
+<section class="sec" id="esp32">
+  <header>
+    <div class="eyebrow">Eyes</div>
+    <h2>ESP32-C6 over USB, step by step</h2>
+    <p class="lede">The ESP32-C6 has USB built into the chip. Plugged into the Pi, the same cable powers it (about 0.15 A at 5 V) and carries the eye commands as a serial port, <span class="mono">/dev/ttyACM0</span>.</p>
+  </header>
+  <div class="two">
+    <div class="card">
+      <h3>Connect it</h3>
+      <ol>
+        <li>On your computer, open the eye sketch in Arduino IDE. Under <b>Tools</b> set: Board <span class="mono">ESP32C6 Dev Module</span>, <b>USB CDC On Boot: Enabled</b>. This sends <span class="mono">Serial</span> over the USB port instead of the TX/RX pins.</li>
+        <li>Upload. Open the Serial Monitor at 115200, type <span class="mono">HAPPY</span>, check the eyes change and it answers <span class="mono">OK HAPPY</span>.</li>
+        <li>Unplug it from the computer. Plug the same cable into a black USB 2.0 port on the Pi and the ESP32's USB-C port.</li>
+        <li>Solder or plug <b>nothing</b> onto the ESP32's pin headers. Power, ground and data all come through the cable.</li>
+        <li>Route the cable up through EVE's neck to the head. Zip-tie it near both ends so a pull can't tear the USB-C socket off the board.</li>
+        <li>On the Pi: <span class="mono">ls /dev/serial/by-id/</span> should show an <span class="mono">Espressif</span> device. Run <span class="mono">eyes_test.py</span>.</li>
+      </ol>
+      <p class="small">To reflash later, either unplug the cable at the Pi and plug it into your computer, or install <span class="mono">arduino-cli</span> on the Pi and flash from there. If the board won't flash, hold BOOT, tap RESET, release BOOT.</p>
+      <div class="codehead"><h3>eyes.ino (the command part)</h3><button class="copy" id="copy-c12" data-for="c12" type="button">Copy</button></div>
+<pre id="c12">void setup() {
+  Serial.begin(115200);       // USB, because "USB CDC On Boot" is on
+  // ... your display init here ...
+}
+
+void loop() {
+  if (Serial.available()) {
+    String cmd = Serial.readStringUntil('\n');
+    cmd.trim();
+    if      (cmd == "HAPPY")  { /* draw happy eyes */ }
+    else if (cmd == "BLINK")  { /* blink */ }
+    else if (cmd == "SAD")    { /* draw sad eyes */ }
+    Serial.println("OK " + cmd);
+  }
+}</pre>
+    </div>
+    <div class="card">
+      <div class="codehead"><h3>eyes_test.py (on the Pi)</h3><button class="copy" id="copy-c13" data-for="c13" type="button">Copy</button></div>
+<pre id="c13">import glob, serial, time
+
+def open_eyes():
+    ports = glob.glob("/dev/serial/by-id/*Espressif*")
+    if not ports:
+        raise SystemExit("ESP32 not found: check the USB cable")
+    s = serial.Serial()
+    s.port, s.baudrate, s.timeout = ports[0], 115200, 1
+    s.dtr = False             # stop the ESP32 resetting
+    s.rts = False             # when the port opens
+    s.open()
+    return s
+
+eyes = open_eyes()
+for cmd in ("HAPPY", "BLINK", "SAD", "HAPPY"):
+    eyes.write((cmd + "\n").encode())
+    print(eyes.readline().decode().strip())   # OK HAPPY ...
+    time.sleep(1)</pre>
+      <p class="small">The <span class="mono">/dev/serial/by-id/</span> name never changes, while <span class="mono">ttyACM0</span> can become <span class="mono">ttyACM1</span> if another USB serial device is plugged in. The baud rate doesn't matter over USB, but keep both sides at 115200.</p>
+      <h3>ESP32 USB cable: what it replaces</h3>
+      <div class="tbl" style="border:0"><table>
+        <thead><tr><th>Old wire</th><th>Now</th></tr></thead>
+        <tbody>
+          <tr><td>5 V bus → ESP32 5V</td><td>From the Pi through the cable</td></tr>
+          <tr><td>GND → ESP32 GND</td><td>Through the cable</td></tr>
+          <tr><td>Pi pin 7 → ESP32 RX</td><td>USB data</td></tr>
+          <tr><td>ESP32 TX → Pi pin 29</td><td>USB data</td></tr>
+          <tr><td><span class="mono">dtoverlay=uart2-pi5</span></td><td>Not needed</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note"><b>Power follows the Pi.</b> The eyes start when the Pi starts. After a shutdown the Pi's USB ports can stay powered, so the display may stay lit until you flip the main switch. That's normal.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="setup">
+  <header>
+    <div class="eyebrow">Pi setup</div>
+    <h2>Settings and first tests</h2>
+  </header>
+  <div class="two">
+    <div class="card">
+      <div class="codehead"><h3>/boot/firmware/config.txt</h3><button class="copy" id="copy-c1" data-for="c1" type="button">Copy</button></div>
+<pre id="c1">dtoverlay=max98357a     # I2S amp on GPIO18 / 19 / 21
+usb_max_current_enable=1
+dtoverlay=pwm-2chan,pin=12,func=4,pin2=13,func2=4   # arm servos</pre>
+      <p class="small">Reboot after editing. Also run <span class="mono">sudo rpi-eeprom-config --edit</span> and add <span class="mono">PSU_MAX_CURRENT=5000</span>, because the step-down can't announce its current the way the official supply does. Without it the Pi limits its USB ports, and the ESP32 and mic may not get enough power. No UART overlay is needed: the ESP32 is on USB.</p>
+      <div class="codehead"><h3>Sound and mic test</h3><button class="copy" id="copy-c3" data-for="c3" type="button">Copy</button></div>
+<pre id="c3">aplay -l                  # find the MAX98357 card number
+arecord -l                # find the mic receiver card number
+arecord -D plughw:2,0 -f S16_LE -r 16000 -d 5 test.wav
+aplay -D plughw:0,0 test.wav</pre>
+    </div>
+    <div class="card">
+      <div class="codehead"><h3>Python packages</h3><button class="copy" id="copy-c11" data-for="c11" type="button">Copy</button></div>
+<pre id="c11">sudo apt install -y libportaudio2 python3-numpy python3-lgpio python3-serial
+sudo usermod -aG dialout $USER   # lets scripts open the ESP32 port; log out and in
+python3 -m venv --system-site-packages ~/eve
+~/eve/bin/pip install sounddevice
+
+# run EVE's scripts with:
+~/eve/bin/python mic_test.py
+sudo ~/eve/bin/python eve_arms.py</pre>
+      <p class="small">The virtual environment keeps your packages separate from the system ones. Put <span class="mono">eve_arms.py</span>, <span class="mono">calib.py</span> and <span class="mono">mic_test.py</span> in one folder, for example <span class="mono">~/eve-robot</span>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="tips">
+  <header>
+    <div class="eyebrow">Safety</div>
+    <h2>Keeping it safe</h2>
+  </header>
+  <div class="card">
+    <ul>
+      <li>Use only + and − on the pack. Leave T empty.</li>
+      <li>Wire with the battery removed. Sleeve every bare joint in heat-shrink tubing.</li>
+      <li>Do the three continuity checks (SERVO+ to ground, 5 V to ground, Pi pin 2 to pin 6) after any wiring change. None may beep.</li>
+      <li>Check the Mini560 reads 5.0–5.2 V before plugging in the Pi.</li>
+      <li>Never connect a servo red wire to any Pi 5 V or 3.3 V pin.</li>
+      <li>Secure every servo lead so arm movement can't pull it loose, and keep the orange signal wires away from battery +, ground and metal parts.</li>
+      <li>Shut the Pi down with <span class="mono">sudo shutdown -h now</span> before flipping the switch.</li>
+      <li>Don't connect a wall charger and battery power to the Pi at the same time.</li>
+      <li>Don't connect the ESP32 5 V pin to anything while its USB cable is in the Pi.</li>
+      <li>Charge with the robot off. Never use a swollen, dented or hot pack.</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+<script>
+document.querySelectorAll('.copy').forEach(function(b){
+  b.addEventListener('click',function(){
+    var el=document.getElementById(b.dataset.for), t=el.textContent;
+    function sel(){var r=document.createRange(); r.selectNodeContents(el); var s=getSelection(); s.removeAllRanges(); s.addRange(r);}
+    try{ navigator.clipboard.writeText(t).then(function(){b.textContent='Copied'; setTimeout(function(){b.textContent='Copy';},1400);},sel); }catch(e){ sel(); }
+  });
+});
+</script>
+
+</body></html>

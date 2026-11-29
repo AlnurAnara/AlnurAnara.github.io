@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Air Draw Turtle · Anara Alnur</title>
+<meta name="description" content="Draw in the air in front of a webcam; one ROS 2 turtle per line redraws it in turtlesim, using MediaPipe hand tracking, RDP simplification, Q-learning and a P-controller.">
+<meta property="og:title" content="Air Draw Turtle · Anara Alnur">
+<meta property="og:description" content="Draw in the air in front of a webcam; one ROS 2 turtle per line redraws it in turtlesim, using MediaPipe hand tracking, RDP simplification, Q-learning and a P-controller.">
+<meta name="theme-color" content="#0b1014">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<nav class="nav"><div class="wrap">
+  <a class="brand" href="../index.html"><span class="dot"></span>Anara Alnur</a>
+  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  <div class="nav-links">
+    <a href="../index.html#about">About</a>
+    <a href="../index.html#projects" class="active">Projects</a>
+    <a href="../index.html#gallery">Gallery</a>
+    <a href="../index.html#reports">Reports</a>
+    <a href="../index.html#skills">Skills</a>
+    <a href="../index.html#contact">Contact</a>
+    <a href="https://github.com/AlnurAnara" target="_blank" rel="noopener">GitHub ↗</a>
+    <a href="https://www.linkedin.com/in/anara-alnur-6217aa44a" target="_blank" rel="noopener">LinkedIn ↗</a>
+    <button class="icon-btn" id="themeBtn" aria-label="Switch light / dark">☀</button>
+  </div>
+</div></nav>
+<header class="p-hero"><div class="wrap">
+  <div class="crumbs"><a href="../index.html#projects">Projects</a> / Air Draw Turtle</div>
+  <h1>Air Draw Turtle</h1>
+  <p class="lead">Point your index finger and draw lines in the air in front of the webcam. Hold up an open palm, and every line gets its own turtle: they all draw at the same time in turtlesim, at the same size and place you drew them, then keep patrolling their lines.</p>
+  <div class="facts">
+    <div class="fact"><small>Type</small><b>Team project (3 students)</b></div>
+    <div class="fact"><small>Stack</small><b>ROS 2, turtlesim</b></div>
+    <div class="fact"><small>Vision</small><b>OpenCV + MediaPipe Hands</b></div>
+    <div class="fact"><small>Control</small><b>Q-learning + P-controller</b></div>
+  </div>
+  <div class="btns">
+    <a class="btn primary" href="https://github.com/AlnurAnara/AlnurAnara.github.io/tree/main/code/air_draw_turtle" target="_blank" rel="noopener">Source code ↗</a>
+    <a class="btn" href="../code/air_draw_turtle_pkg.zip" download>ROS 2 package (.zip) ↓</a>
+  </div>
+</div></header>
+
+<div class="wrap layout">
+  <aside class="toc"><a href="#features">What it can do</a><a href="#demo">Try it</a><a href="#results">Results</a><a href="#gestures">Gestures</a><a href="#how">How the turtles draw</a><a href="#graph">ROS 2 graph</a><a href="#run">Run it</a></aside>
+  <article class="content">
+    <h2 id="features">What it can do</h2>
+    <div class="feat">
+      <div class="box"><h4>☝️ Draw with a finger</h4><p>MediaPipe tracks your index fingertip through the webcam; no mouse or touch screen.</p></div>
+      <div class="box"><h4>✋ Gesture commands</h4><p>Open palm = start drawing, two fingers = stop or clear, fold finger = end a line.</p></div>
+      <div class="box"><h4>🐢 One turtle per line</h4><p>Up to 8 turtles are spawned and all draw at the same time, at the size and place you drew.</p></div>
+      <div class="box"><h4>🧠 Smart driving</h4><p>A Q-learning agent drives each turtle to its start point; a P-controller draws sharp corners.</p></div>
+      <div class="box"><h4>🔁 Keeps patrolling</h4><p>After drawing, each turtle keeps moving along its own line or shape.</p></div>
+    </div>
+    <h2 id="demo">Try it in the browser</h2>
+    <p>Here the mouse (or your finger on a phone) replaces the webcam. Draw up to 8 lines, then press <strong>Turtles draw</strong>. The same steps as the ROS node run: smoothing, simplification to waypoints, one turtle per line, and patrolling afterwards.</p>
+    <div class="demo">
+      <canvas data-airdraw data-controls="adBar" data-status="adStatus" aria-label="Drawing area"></canvas>
+      <div class="bar" id="adBar">
+        <button class="btn small primary" data-act="go">🖐 Turtles draw</button>
+        <button class="btn small" data-act="undo">Undo line</button>
+        <button class="btn small" data-act="clear">Clear</button>
+        <span class="hint" id="adStatus">draw a line</span>
+      </div>
+    </div>
+
+    <h2 id="results">Results on the real system</h2>
+    <figure><img src="../assets/img/live_demo.png" alt="Live demo with webcam and turtlesim"><figcaption>(a) one finger draws, (b) open palm starts the turtles, (c) turtle1 redraws the line, (d) two lines, two turtles drawing in parallel</figcaption></figure>
+    <figure><img src="../assets/img/shapes_simulation.png" alt="Hand paths and turtle drawings for five shapes"><figcaption>Hand path in the camera (top) and the turtles' drawing (bottom) for five test shapes</figcaption></figure>
+
+    <h2 id="gestures">Gestures</h2>
+    <div class="table-wrap"><table>
+      <tr><th>You do</th><th>What happens</th></tr>
+      <tr><td>☝️ index finger up + move</td><td>draw a line (red dot on the fingertip)</td></tr>
+      <tr><td>fold the finger</td><td>the line ends; point again for a new line</td></tr>
+      <tr><td>🖐 open palm, hold ~1 s</td><td>every line gets its own turtle; all draw at once, then patrol</td></tr>
+      <tr><td>✌️ two fingers (or fist) while turtles draw</td><td>stop</td></tr>
+      <tr><td>✌️ two fingers, hold ~1 s, while drawing</td><td>clear and start a new drawing</td></tr>
+    </table></div>
+
+    <h2 id="how">How the turtles draw</h2>
+    <ol>
+      <li>Each line is smoothed with an exponential moving average to remove hand shake.</li>
+      <li>It is mapped 1:1 from the camera picture onto the turtlesim window, away from the walls.</li>
+      <li>The Ramer–Douglas–Peucker algorithm keeps only the points that matter, so a line becomes a few waypoints.</li>
+      <li>With the pen <strong>up</strong>, a <strong>Q-learning agent</strong> (trained in an earlier turtlesim project) drives each turtle to the start of its line. A P-controller takes over for the last metre, or if the agent gets stuck for 3 s.</li>
+      <li>With the pen <strong>down</strong>, a P-controller follows the waypoints and turns on the spot at sharp corners, so a star keeps its points.</li>
+      <li>After drawing, each turtle lifts its pen and patrols: back and forth on an open line, round and round on a closed shape.</li>
+    </ol>
+
+    <h2 id="graph">ROS 2 graph</h2>
+    <figure><img src="../assets/img/node_graph.png" alt="ROS 2 node graph"><figcaption><code>camera_node</code> publishes webcam frames; <code>air_draw_node</code> tracks the hand, spawns turtles and drives them (20 Hz)</figcaption></figure>
+
+    <h2 id="run">Run it</h2>
+    <pre><code>pip3 install mediapipe
+cd ~/ros2_rl_ws && colcon build --packages-select air_draw_turtle && source install/setup.bash
+ros2 launch air_draw_turtle air_draw.launch.py</code></pre>
+    <p class="muted">Team project with Aissulu and Aidana, defended on 17 November 2026.</p>
+    <div class="next-prev"><a href="lidar.html">← LiDAR object detection</a><a href="pose-robot.html">Next: Body-pose robot control →</a></div>
+  </article>
+</div>
+
+<footer><div class="wrap">
+  <span>© <span id="year">2026</span> Anara Alnur · Built from scratch with HTML, CSS and JavaScript · Hosted on GitHub Pages · Last updated 29 Nov 2026</span>
+  <span><a href="https://github.com/AlnurAnara" target="_blank" rel="noopener">github.com/AlnurAnara</a></span>
+</div></footer>
+<script src="../assets/main.js"></script>
+<script src="../assets/airdraw.js"></script>
+</body>
+</html>

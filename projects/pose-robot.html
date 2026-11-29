@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Body-Pose Robot Control · Anara Alnur</title>
+<meta name="description" content="Driving a TurtleBot3 in Gazebo with arm gestures from a webcam (MediaPipe Pose) and an ESP32 + MPU6050 glove over micro-ROS.">
+<meta property="og:title" content="Body-Pose Robot Control · Anara Alnur">
+<meta property="og:description" content="Driving a TurtleBot3 in Gazebo with arm gestures from a webcam (MediaPipe Pose) and an ESP32 + MPU6050 glove over micro-ROS.">
+<meta name="theme-color" content="#0b1014">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<nav class="nav"><div class="wrap">
+  <a class="brand" href="../index.html"><span class="dot"></span>Anara Alnur</a>
+  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  <div class="nav-links">
+    <a href="../index.html#about">About</a>
+    <a href="../index.html#projects" class="active">Projects</a>
+    <a href="../index.html#gallery">Gallery</a>
+    <a href="../index.html#reports">Reports</a>
+    <a href="../index.html#skills">Skills</a>
+    <a href="../index.html#contact">Contact</a>
+    <a href="https://github.com/AlnurAnara" target="_blank" rel="noopener">GitHub ↗</a>
+    <a href="https://www.linkedin.com/in/anara-alnur-6217aa44a" target="_blank" rel="noopener">LinkedIn ↗</a>
+    <button class="icon-btn" id="themeBtn" aria-label="Switch light / dark">☀</button>
+  </div>
+</div></nav>
+<header class="p-hero"><div class="wrap">
+  <div class="crumbs"><a href="../index.html#projects">Projects</a> / Body-pose robot control</div>
+  <h1>Body-pose and glove robot control</h1>
+  <p class="lead">Two ways to drive a TurtleBot3 simulated in Gazebo: raise your arms in front of a webcam, or tilt your hand wearing an ESP32 + MPU6050 glove. A mixer node chooses the command, handles emergency stop, and sends the robot's state back to the glove's LED.</p>
+  <div class="facts">
+    <div class="fact"><small>Stack</small><b>ROS 2 Humble, Gazebo</b></div>
+    <div class="fact"><small>Vision</small><b>MediaPipe Pose</b></div>
+    <div class="fact"><small>Embedded</small><b>ESP32 + micro-ROS, MPU6050</b></div>
+    <div class="fact"><small>Tests</small><b>34 unit tests (pytest)</b></div>
+  </div>
+  <div class="btns">
+    <a class="btn primary" href="https://github.com/AlnurAnara/AlnurAnara.github.io/tree/main/code/pose_robot_control" target="_blank" rel="noopener">Source code ↗</a>
+    <a class="btn" href="../code/Technical_Report_Body_Pose_Robot.docx" download>Technical report (.docx) ↓</a>
+  </div>
+</div></header>
+
+<div class="wrap layout">
+  <aside class="toc"><a href="#features">What it can do</a><a href="#arch">Architecture</a><a href="#gestures">Gestures</a><a href="#glove">The glove</a><a href="#safety">Safety</a><a href="#run">Run it</a></aside>
+  <article class="content">
+    <h2 id="features">What it can do</h2>
+    <div class="feat">
+      <div class="box"><h4>🙆 Body-pose driving</h4><p>Raise both arms = forward, one arm = turn, arms down = stop, seen by a normal webcam.</p></div>
+      <div class="box"><h4>🧤 Glove driving</h4><p>Tilt your hand with the ESP32 + MPU6050 glove to drive and steer; more tilt = faster.</p></div>
+      <div class="box"><h4>🔀 Two inputs, one robot</h4><p>A mixer node decides which input drives the TurtleBot3 in Gazebo.</p></div>
+      <div class="box"><h4>🛑 Emergency stop</h4><p>Crossing your arms stops the robot instantly and overrides the glove.</p></div>
+      <div class="box"><h4>💡 Feedback on the glove</h4><p>The ESP32 LED shows the robot's state: off, on, or fast blink on emergency stop.</p></div>
+    </div>
+    <h2 id="arch">Architecture</h2>
+    <figure><img src="../assets/img/pose_architecture.png" alt="ROS 2 architecture"><figcaption>Webcam path (top) and ESP32 micro-ROS path (bottom) meet in <code>cmd_mux_node</code></figcaption></figure>
+    <p>When both inputs are active, the webcam wins whenever it shows a motion gesture; otherwise the glove drives. Each input stops by itself if its data stops for 0.5 s.</p>
+
+    <h2 id="gestures">Webcam gestures</h2>
+    <figure><img src="../assets/img/pose_gestures.png" alt="Gesture table"><figcaption>Mirror view, as in the debug window. Blue = person's right arm, purple = left arm.</figcaption></figure>
+
+    <h2 id="glove">The ESP32 glove</h2>
+    <div class="two">
+      <div class="box"><h4>Hardware</h4><p>ESP32 DevKit + MPU6050 (GY-521) on the back of the hand. SDA → GPIO21, SCL → GPIO22, 3.3 V. The ESP32 runs micro-ROS and publishes <code>/imu/data_raw</code> at about 50 Hz over USB.</p></div>
+      <div class="box"><h4>Control</h4><p>Tilt forward/back = drive forward/reverse, speed grows with tilt. Tilt left/right = turn. Flat hand = stop. The LED is off when stopped, on when moving and blinks fast on emergency stop.</p></div>
+    </div>
+
+    <h2 id="safety">Safety</h2>
+    <ul>
+      <li>Arms crossed stops the robot immediately and overrides the glove.</li>
+      <li>No person in view, no images or no IMU data for 0.5 s → that input sends zero velocity.</li>
+      <li>Gestures must hold for 3 frames; a tilt dead zone stops the robot when the hand rests.</li>
+      <li>Zero velocity is published when the nodes shut down.</li>
+    </ul>
+
+    <h2 id="run">Run it</h2>
+    <pre><code>ros2 launch pose_robot_control gazebo_esp32.launch.py      # Gazebo + ESP32 + webcam
+ros2 launch pose_robot_control pose_control.launch.py      # webcam + turtlesim only
+python3 -m pytest test -v                                  # 34 tests, no ROS needed</code></pre>
+    <p class="muted">Inspired by MechaMind-Labs/microros-gesture-robot (MIT). I added the webcam body-pose part, the command mixer, the safety stops and the LED feedback.</p>
+    <div class="next-prev"><a href="air-draw.html">← Air Draw Turtle</a><a href="railcam.html">Next: Railcam robot →</a></div>
+  </article>
+</div>
+
+<footer><div class="wrap">
+  <span>© <span id="year">2026</span> Anara Alnur · Built from scratch with HTML, CSS and JavaScript · Hosted on GitHub Pages · Last updated 29 Nov 2026</span>
+  <span><a href="https://github.com/AlnurAnara" target="_blank" rel="noopener">github.com/AlnurAnara</a></span>
+</div></footer>
+<script src="../assets/main.js"></script>
+
+</body>
+</html>

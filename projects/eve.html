@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EVE Robot · Anara Alnur</title>
+<meta name="description" content="EVE, a Raspberry Pi 5 voice-assistant robot with Whisper speech recognition, her own knowledge base, a cloud LLM, a robot voice, animated ESP32-C6 eyes and servo arms.">
+<meta property="og:title" content="EVE Robot · Anara Alnur">
+<meta property="og:description" content="EVE, a Raspberry Pi 5 voice-assistant robot with Whisper speech recognition, her own knowledge base, a cloud LLM, a robot voice, animated ESP32-C6 eyes and servo arms.">
+<meta name="theme-color" content="#0b1014">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<nav class="nav"><div class="wrap">
+  <a class="brand" href="../index.html"><span class="dot"></span>Anara Alnur</a>
+  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  <div class="nav-links">
+    <a href="../index.html#about">About</a>
+    <a href="../index.html#projects" class="active">Projects</a>
+    <a href="../index.html#gallery">Gallery</a>
+    <a href="../index.html#reports">Reports</a>
+    <a href="../index.html#skills">Skills</a>
+    <a href="../index.html#contact">Contact</a>
+    <a href="https://github.com/AlnurAnara" target="_blank" rel="noopener">GitHub ↗</a>
+    <a href="https://www.linkedin.com/in/anara-alnur-6217aa44a" target="_blank" rel="noopener">LinkedIn ↗</a>
+    <button class="icon-btn" id="themeBtn" aria-label="Switch light / dark">☀</button>
+  </div>
+</div></nav>
+<header class="p-hero"><div class="wrap">
+  <div class="crumbs"><a href="../index.html#projects">Projects</a> / EVE</div>
+  <h1>EVE: a voice-assistant robot</h1>
+  <p class="lead">EVE is a small animatronic robot, inspired by EVE from WALL-E. You touch her base and ask a question. She listens, thinks, and answers out loud in a robot voice, while her eyes show what she is doing and her arms move on command. She cares about ecology and can read you today's environment news.</p>
+  <div class="facts">
+    <div class="fact"><small>Type</small><b>Team project</b></div>
+    <div class="fact"><small>Brain</small><b>Raspberry Pi 5</b></div>
+    <div class="fact"><small>Eyes</small><b>ESP32-C6 + 1.47" LCD</b></div>
+    <div class="fact"><small>Speech</small><b>Whisper.cpp → Piper</b></div>
+    <div class="fact"><small>Answers</small><b>Own memory → cloud LLM</b></div>
+    <div class="fact"><small>Body</small><b>Fusion 360, 3D printed</b></div>
+    <div class="fact"><small>Power</small><b>7.4 V Li-ion pack, one switch</b></div>
+  </div>
+  <div class="btns">
+    <a class="btn primary" href="https://github.com/AlnurAnara/AlnurAnara.github.io/tree/main/code/eve" target="_blank" rel="noopener">Source code ↗</a>
+    <a class="btn" href="../code/eve/EVE_Build_Sheet_v9.html">Build sheet (wiring) →</a>
+    <a class="btn" href="../code/eve/Eve_3dmodel.f3z" download>3D model (.f3z) ↓</a>
+  </div>
+</div></header>
+
+<div class="wrap layout">
+  <aside class="toc"><a href="#features">What it can do</a><a href="#look">Meet EVE</a>
+    <a href="#eyes">Eyes</a><a href="#how">How EVE answers</a><a href="#ask">Ask EVE (demo)</a><a href="#voice">Voice</a>
+    <a href="#arms">Arms and safety</a><a href="#hardware">Hardware and wiring</a><a href="#design">3D design</a><a href="#code">Code</a><a href="#learned">What we learned</a>
+  </aside>
+  <article class="content">
+    <h2 id="features">What it can do</h2>
+    <div class="feat">
+      <div class="box"><h4>🎙️ Listens</h4><p>Touch her base (or press Enter) and speak. Whisper.cpp turns your voice into text on the Pi.</p></div>
+      <div class="box"><h4>💬 Answers questions</h4><p>From her own memory first (offline, instant), then a cloud LLM only if she doesn't know. New answers are remembered.</p></div>
+      <div class="box"><h4>🗣️ Talks in a robot voice</h4><p>Piper text-to-speech plus a sox robot effect and a little chirp, through her own speaker.</p></div>
+      <div class="box"><h4>👀 Shows emotions</h4><p>Animated eyes on the ESP32-C6 screen: calm, happy, talking, thinking (dots) and confused (?).</p></div>
+      <div class="box"><h4>🦾 Moves on command</h4><p>“Wave”, “raise your arms”, “go home”, and “stop” at any time. “Look left / right” works when the optional neck servo is fitted.</p></div>
+      <div class="box"><h4>🌱 Reads ecology news</h4><p>“Any ecology news?” reads real headlines from The Guardian and BBC, never made up by AI.</p></div>
+      <div class="box"><h4>🛡️ Stays safe</h4><p>The AI can never move the motors; servo limits, cooldown and a motions-per-minute cap protect the hardware.</p></div>
+      <div class="box"><h4>🔋 Runs untethered</h4><p>One 7.4 V battery and one switch; can start automatically on power-up.</p></div>
+    </div>
+    <h2 id="look">Meet EVE</h2>
+    <div class="gallery g3">
+      <a href="../assets/img/eve/eve_calm.jpg" data-cap="Calm (STATE:IDLE)"><img src="../assets/img/eve/eve_calm.jpg" alt="EVE calm" loading="lazy"></a>
+      <a href="../assets/img/eve/eve_happy_wave.jpg" data-cap="Happy + wave (STYLE:HAPPY, motion wave)"><img src="../assets/img/eve/eve_happy_wave.jpg" alt="EVE happy waving" loading="lazy"></a>
+      <a href="../assets/img/eve/eve_thinking.jpg" data-cap="Thinking (STATE:DOTS)"><img src="../assets/img/eve/eve_thinking.jpg" alt="EVE thinking" loading="lazy"></a>
+      <a href="../assets/img/eve/eve_question.jpg" data-cap="Didn't understand (STATE:QUESTION)"><img src="../assets/img/eve/eve_question.jpg" alt="EVE question" loading="lazy"></a>
+      <a href="../assets/img/eve/eve_raise_arms.jpg" data-cap="Talking + raise arms (STATE:TALK, motion raise_arms)"><img src="../assets/img/eve/eve_raise_arms.jpg" alt="EVE raising arms" loading="lazy"></a>
+      <a href="../assets/img/eve/eve_face_closeup.jpg" data-cap="Face close-up: the eye display in the head window"><img src="../assets/img/eve/eve_face_closeup.jpg" alt="EVE face close-up" loading="lazy"></a>
+    </div>
+    <p class="muted" style="font-size:.88rem">Rendered from our Fusion 360 model (STL export). The faces on the screen are drawn by the same code as the real ESP32-C6 display.</p>
+
+    <h2 id="eyes">Her eyes</h2>
+    <p>The eyes run on a Waveshare ESP32-C6 board with a 172 × 320 ST7789 screen. The Pi sends one short command per line over USB serial, for example <code>STATE:TALK</code>, and the board answers <code>OK STATE:TALK</code>. Each eye is a tilted oval drawn row by row with a soft halo, a bright core and dark scan lines. The eyes blink (sometimes twice), slowly "breathe", glide around to look at you, and bounce while she talks.</p>
+    <div class="demo">
+      <div class="eve-box" style="max-width:560px;margin:0 auto">
+        <canvas class="eve-screen" data-eve data-controls="eveCtl" data-log="eveLog"></canvas>
+        <div class="eve-controls" id="eveCtl">
+          <button class="btn small on" data-cmd="STATE:IDLE">STATE:IDLE</button>
+          <button class="btn small" data-cmd="STATE:TALK">STATE:TALK</button>
+          <button class="btn small" data-cmd="STATE:DOTS">STATE:DOTS</button>
+          <button class="btn small" data-cmd="STATE:QUESTION">STATE:QUESTION</button>
+          <button class="btn small on" data-cmd="STYLE:CALM">STYLE:CALM</button>
+          <button class="btn small" data-cmd="STYLE:HAPPY">STYLE:HAPPY</button>
+        </div>
+        <div class="eve-caption" id="eveLog">Click a command: this is what the Pi sends to the ESP32</div>
+      </div>
+    </div>
+    <p class="muted">This animation is our firmware's drawing code (<code>eve_display.ino</code>) translated line by line into JavaScript, so it looks the same as the real screen.</p>
+
+    <h2 id="how">How EVE answers</h2>
+    <div class="pipeline">
+      <span class="step">touch base</span><span class="arrow">→</span><span class="step">mic</span><span class="arrow">→</span><span class="step">Whisper.cpp (speech → text)</span><span class="arrow">→</span><span class="step">router</span><span class="arrow">→</span><span class="step">Piper + robot effect</span><span class="arrow">→</span><span class="step">speaker</span>
+    </div>
+    <p>Every sentence goes through a fixed order of checks. EVE stops at the first one that knows what to do:</p>
+    <div class="table-wrap"><table>
+      <tr><th>#</th><th>If the sentence is…</th><th>EVE does</th><th>File</th></tr>
+      <tr><td>1</td><td>a short robot command ("wave", "raise your arms", "look left", "stop")</td><td>moves the servos after safety checks</td><td><code>robot.py</code></td></tr>
+      <tr><td>2</td><td>a request for ecology news</td><td>reads 2 headlines from The Guardian / BBC RSS feeds, word for word</td><td><code>news.py</code></td></tr>
+      <tr><td>3</td><td>close to something in her own memory (score ≥ 0.70)</td><td>answers from <code>knowledge.txt</code> or <code>learned.txt</code>, offline</td><td><code>knowledge.py</code></td></tr>
+      <tr><td>4</td><td>anything else</td><td>asks a cloud LLM (NVIDIA, DeepSeek, Claude, OpenAI or Gemini; or a local Qwen model through Ollama), then saves the answer so next time she knows it herself</td><td><code>llm.py</code></td></tr>
+    </table></div>
+    <p>While this happens, the eyes show the state: dots while Whisper and the AI work, talking eyes while she speaks, and a question mark when she didn't hear or doesn't know.</p>
+    <div class="callout">The memory search works without AI: the question is cleaned (lower case, small words like "the" removed, plurals removed), and compared with every known question by <em>shared important words ÷ all important words</em>. Words spelled almost the same count as shared, because Whisper sometimes misspells.</div>
+
+    <h2 id="ask">Ask EVE (live demo)</h2>
+    <p>This box runs EVE's real router and her real memory (<span id="kbCount">…</span> entries) in your browser. Type a question to see which path she would take. Robot commands, news and memory answers work here; questions she doesn't know show where she would ask the cloud AI.</p>
+    <div class="demo">
+      <form id="askForm" data-base="../assets/data/" style="display:flex;gap:8px;flex-wrap:wrap">
+        <input type="text" placeholder="e.g. why do we need trees?" aria-label="Question for EVE" style="flex:1;min-width:200px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);font:inherit">
+        <button class="btn primary" type="submit">Ask</button>
+      </form>
+      <div class="bar">
+        <button class="btn small" data-ask="Who are you?">Who are you?</button>
+        <button class="btn small" data-ask="wave">wave</button>
+        <button class="btn small" data-ask="any ecology news?">any ecology news?</button>
+        <button class="btn small" data-ask="why is grass green">why is grass green</button>
+        <button class="btn small" data-ask="how far is the moon?">how far is the moon?</button>
+      </div>
+      <div id="askOut" hidden style="margin-top:14px">
+        <div class="route">
+          <span data-step="0">1 · robot</span><span data-step="1">2 · news</span><span data-step="2">3 · memory</span><span data-step="3">4 · cloud LLM</span>
+        </div>
+        <div class="box" style="margin-top:10px">
+          <h4 class="r-title"></h4>
+          <p class="r-reply" style="font-size:1.05rem;margin:6px 0"></p>
+          <p class="r-detail muted"></p>
+        </div>
+      </div>
+    </div>
+
+    <h2 id="voice">A robot voice</h2>
+    <p>The text is spoken by <strong>Piper</strong>, a fast neural text-to-speech engine that runs on the Pi. Then <strong>sox</strong> makes it sound like a robot: higher pitch, a phaser and very short echo for a metallic sound, and filters that match a small speaker. A short rising "chirp" plays before she talks. The audio goes out through I2S to a MAX98357A amplifier and a 4 Ω 3 W speaker.</p>
+    <p>You can switch between 4 voices and 5 effect levels (<code>plain</code>, <code>mild</code>, <code>medium</code>, <code>strong</code>, <code>eve</code>) in <code>config.py</code>, and compare them with <code>test_voice.py --compare</code>.</p>
+
+    <h2 id="arms">Arms and safety</h2>
+    <p>The arm servos (AGFRC B13DLM) get hardware PWM from the Pi 5's RP1 chip (PIO outputs), so they don't jitter. Motions are short keyframe lists, for example a wave is "arm up, down, up, down, back". The code also supports a neck servo; in the current build the neck is fixed.</p>
+    <div class="two">
+      <div class="box"><h4>The LLM can't move the robot</h4><p>Only fixed phrases trigger a motion, and only short sentences (6 words or fewer) count, so "what is a wave?" still goes to the AI. The AI's answer never reaches <code>robot.py</code>.</p></div>
+      <div class="box"><h4>Servo protection</h4><p>"Stop" freezes all servos at once, even mid-motion. 1 s cooldown between motions, at most 8 per minute against overheating, and calibrated min/max limits per joint so an arm never pushes into the body.</p></div>
+    </div>
+
+    <h2 id="hardware">Hardware and wiring</h2>
+    <p>Version 9 of the build is as simple as we could make it: one battery, one switch, no extra boards, resistors or capacitors. The 7.4 V pack feeds the servos directly and a 5 V step-down for the Pi and amplifier. The eyes and the wireless clip-on mic receiver each use one USB cable.</p>
+    <figure><img src="../assets/img/eve_wiring.png" alt="EVE wiring diagram"><figcaption>Connection diagram from our build sheet: power (red / orange), servo PWM (blue), I2S audio (purple), USB (grey)</figcaption></figure>
+    <div class="table-wrap"><table>
+      <tr><th>Part</th><th>Job</th><th>Connection</th></tr>
+      <tr><td>Raspberry Pi 5</td><td>runs everything: Whisper, router, voice, servos</td><td>5 V from Mini560 via USB-C pigtail</td></tr>
+      <tr><td>ESP32-C6-LCD-1.47</td><td>draws the eyes</td><td>USB to the Pi (power + serial)</td></tr>
+      <tr><td>MAX98357A + 4 Ω speaker</td><td>audio out</td><td>I2S: GPIO18 / 19 / 21</td></tr>
+      <tr><td>2 × B13DLM servos</td><td>left and right arm</td><td>signal GPIO12 / GPIO13, power from the battery rail</td></tr>
+      <tr><td>Talky-138 wireless mic</td><td>listens</td><td>USB receiver</td></tr>
+      <tr><td>Baofeng BL-5 pack, 7.4 V 1800 mAh</td><td>power, with built-in protection and USB-C charging</td><td>one toggle switch</td></tr>
+      <tr><td>Mini560 step-down</td><td>battery → 5.1 V</td><td>Pi + amplifier</td></tr>
+    </table></div>
+    <p>The full step-by-step build order, multimeter checks and pin-out are in the <a href="../code/eve/EVE_Build_Sheet_v9.html">build sheet</a>.</p>
+
+    <h2 id="design">3D design</h2>
+    <p>We modelled EVE's body in <strong>Fusion 360</strong>: a head for the eye screen, a body (about 113 × 73 × 115 mm) with a printed cradle that holds the battery upright and room for the speaker, and a base (about 134 mm across, 36 mm high inside) where the Pi, step-down and amplifier lie flat.</p>
+    <p><a class="btn small" href="../code/eve/Eve_3dmodel.f3z" download>Download the Fusion 360 archive (.f3z, 5 MB) ↓</a></p>
+
+    <h2 id="code">Code</h2>
+    <div class="table-wrap"><table>
+      <tr><th>File</th><th>What it does</th></tr>
+      <tr><td><code>eve_assistant.py</code></td><td>main loop: trigger → record → Whisper → router → voice, and eye states</td></tr>
+      <tr><td><code>knowledge.py</code>, <code>knowledge.txt</code>, <code>learned.txt</code></td><td>EVE's own memory and the matching</td></tr>
+      <tr><td><code>llm.py</code></td><td>cloud and local LLM providers, timeouts, friendly error replies</td></tr>
+      <tr><td><code>news.py</code></td><td>ecology headlines from RSS, cached for 30 min</td></tr>
+      <tr><td><code>robot.py</code>, <code>servo.py</code></td><td>command parser, safety checks, PWM servo control</td></tr>
+      <tr><td><code>voice.py</code>, <code>mic.py</code></td><td>Piper + sox robot voice; microphone on Pi and Windows</td></tr>
+      <tr><td><code>eve_display.ino</code></td><td>ESP32-C6 eye firmware</td></tr>
+      <tr><td><code>setup_pi.sh</code>, <code>test_voice.py</code>, <code>test_servos.py</code></td><td>one-command install, voice and servo tests and calibration</td></tr>
+    </table></div>
+    <pre><code># on the Pi
+cd ~/eve && bash setup_pi.sh              # Whisper.cpp, Piper, voices, PWM outputs
+cp api_keys.example.py api_keys.py        # add your own key (never commit it)
+.venv/bin/python eve_assistant.py --keyboard --no-serial   # desk test
+.venv/bin/python eve_assistant.py                          # full robot</code></pre>
+
+    <h2 id="learned">What we learned</h2>
+    <ul>
+      <li><strong>Keep the AI away from the motors.</strong> A fixed command list is safer and easier to test than letting a language model decide when to move.</li>
+      <li><strong>Local first is faster and works offline.</strong> Common questions are answered from memory in milliseconds; only new ones use the internet, and they are remembered.</li>
+      <li><strong>Power is the hardest part.</strong> Servos must never share the Pi's 5 V pin, and all grounds must be joined, or the servos twitch and the Pi resets.</li>
+      <li><strong>Simplify the hardware.</strong> From v8 to v9 we removed resistors, capacitors, a battery monitor and connector blocks, and the robot became more reliable.</li>
+    </ul>
+
+    <div class="next-prev"><a href="../index.html#projects">← All projects</a><a href="lidar.html">Next: LiDAR object detection →</a></div>
+  </article>
+</div>
+
+<footer><div class="wrap">
+  <span>© <span id="year">2026</span> Anara Alnur · Built from scratch with HTML, CSS and JavaScript · Hosted on GitHub Pages · Last updated 29 Nov 2026</span>
+  <span><a href="https://github.com/AlnurAnara" target="_blank" rel="noopener">github.com/AlnurAnara</a></span>
+</div></footer>
+<script src="../assets/main.js"></script>
+<script src="../assets/eve_brain.js"></script>
+</body>
+</html>

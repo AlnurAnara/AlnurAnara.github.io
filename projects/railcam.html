@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Railcam Crop Inspection Robot · Anara Alnur</title>
+<meta name="description" content="A rail-guided greenhouse robot for automated crop inspection: Raspberry Pi 5, NEMA 17 stepper with TB6600 driver, and a pan-tilt IMX335 camera.">
+<meta property="og:title" content="Railcam Crop Inspection Robot · Anara Alnur">
+<meta property="og:description" content="A rail-guided greenhouse robot for automated crop inspection: Raspberry Pi 5, NEMA 17 stepper with TB6600 driver, and a pan-tilt IMX335 camera.">
+<meta name="theme-color" content="#0b1014">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<nav class="nav"><div class="wrap">
+  <a class="brand" href="../index.html"><span class="dot"></span>Anara Alnur</a>
+  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  <div class="nav-links">
+    <a href="../index.html#about">About</a>
+    <a href="../index.html#projects" class="active">Projects</a>
+    <a href="../index.html#gallery">Gallery</a>
+    <a href="../index.html#reports">Reports</a>
+    <a href="../index.html#skills">Skills</a>
+    <a href="../index.html#contact">Contact</a>
+    <a href="https://github.com/AlnurAnara" target="_blank" rel="noopener">GitHub ↗</a>
+    <a href="https://www.linkedin.com/in/anara-alnur-6217aa44a" target="_blank" rel="noopener">LinkedIn ↗</a>
+    <button class="icon-btn" id="themeBtn" aria-label="Switch light / dark">☀</button>
+  </div>
+</div></nav>
+<header class="p-hero"><div class="wrap">
+  <div class="crumbs"><a href="../index.html#projects">Projects</a> / Railcam crop inspection</div>
+  <h1>Railcam: a crop inspection robot</h1>
+  <p class="lead">Instead of a person walking along every greenhouse row, a small carriage drives along a rail between the plants, stops at inspection points and sweeps a pan-tilt camera over the leaves. The goal is to spot sick or stressed plants early.</p>
+  <div class="facts">
+    <div class="fact"><small>Type</small><b>Team project (3 students)</b></div>
+    <div class="fact"><small>Brain</small><b>Raspberry Pi 5</b></div>
+    <div class="fact"><small>Drive</small><b>NEMA 17 + TB6600, 44-tooth gear</b></div>
+    <div class="fact"><small>Camera</small><b>IMX335 + LED on a 2-axis pan-tilt</b></div>
+    <div class="fact"><small>Power</small><b>11.1 V 4200 mAh Li-Po + UPS</b></div>
+    <div class="fact"><small>Status</small><b>Patrol cycle done · AI next</b></div>
+  </div>
+  <div class="btns">
+    <a class="btn primary" href="https://github.com/AlnurAnara/AlnurAnara.github.io/tree/main/code/railcam" target="_blank" rel="noopener">Source code ↗</a>
+  </div>
+</div></header>
+
+<div class="wrap layout">
+  <aside class="toc"><a href="#features">What it can do</a><a href="#design">3D design</a><a href="#patrol">Patrol (demo)</a><a href="#system">System</a><a href="#math">The math</a><a href="#hardware">Hardware</a><a href="#code">Code</a><a href="#next">Next steps</a></aside>
+  <article class="content">
+    <h2 id="features">What it can do</h2>
+    <div class="feat">
+      <div class="box"><h4>🛤️ Drives along the rail</h4><p>A stepper motor moves the carriage between the crop rows with a smooth acceleration ramp.</p></div>
+      <div class="box"><h4>⏸️ Stops at inspection points</h4><p>Drives for a set time, stops, and releases the motor so the camera servos get full power.</p></div>
+      <div class="box"><h4>📷 Scans the plants</h4><p>The pan-tilt head sweeps the camera down (0° to −80°) and side to side (−90° to +90°).</p></div>
+      <div class="box"><h4>💡 Steady lighting</h4><p>An LED next to the camera lights the leaves the same way in any greenhouse light.</p></div>
+      <div class="box"><h4>🔁 Patrols on its own</h4><p>Repeats drive → stop → scan without a person; shuts the motor off safely on exit.</p></div>
+      <div class="box"><h4>🔜 Next: AI leaf check</h4><p>Image capture, AI leaf analysis, temperature / humidity / soil / light sensors and a monitoring display.</p></div>
+    </div>
+    <h2 id="design">3D design</h2>
+    <figure><img src="../assets/img/railcam_cad_rail.png" alt="Railcam carriage on the rail in Fusion 360"><figcaption>The carriage on its aluminium rail (Fusion 360): stepper drive on the left, Raspberry Pi 5 deck in the middle, pan-tilt camera on top, TB6600 driver on the right</figcaption></figure>
+    <p>Everything sits on one 3D-printed main plate that rolls on V-groove wheels along an aluminium profile rail, so travel is straight and repeatable. The stepper motor turns a 44-tooth gear that moves the carriage. The camera head is raised above the electronics deck so it can look down into the rows.</p>
+    <div class="two">
+      <figure style="margin:0"><img src="../assets/img/railcam_cad_iso.png" alt="Isometric view of the full assembly" style="height:280px;width:100%;object-fit:cover"><figcaption>Full assembly</figcaption></figure>
+      <figure style="margin:0"><img src="../assets/img/railcam_plate.jpg" alt="3D-printed carriage plate" style="height:280px;width:100%;object-fit:cover"><figcaption>3D-printed carriage plate</figcaption></figure>
+    </div>
+
+    <h2 id="patrol">The patrol cycle (live demo)</h2>
+    <p>The robot repeats one cycle: drive for 10 s with a smooth acceleration ramp, stop, release the motor so the servos get full power, tilt the camera from 0° to −80°, pan it from −90° to +90°, return to centre, and drive on. This top-view animation follows the same sequence as <code>patrol.py</code> (sped up).</p>
+    <div class="demo">
+      <canvas data-patrol data-status="patrolStatus" aria-label="Patrol cycle animation"></canvas>
+      <div class="bar"><span class="mono muted" id="patrolStatus" style="font-size:.82rem">starting…</span></div>
+    </div>
+
+    <h2 id="system">System overview</h2>
+    <figure><img src="../assets/img/railcam_block.png" alt="System block diagram"><figcaption>The Raspberry Pi 5 runs the patrol program, drives the TB6600 from its GPIO pins and sends JSON camera commands to the pan-tilt's ESP32 driver board</figcaption></figure>
+    <div class="two">
+      <div class="box"><h4>Motor: GPIO step pulses</h4><p>GPIO 17 = step (PUL), GPIO 27 = direction (DIR), GPIO 22 = enable (ENA). Pulses are timed in software with busy-wait loops (lgpio). The step rate ramps from 200 to 1100 steps/s so the motor never misses steps at start-up.</p></div>
+      <div class="box"><h4>Camera: JSON over UART</h4><p>The pan-tilt module has its own ESP32 driver board, so the timing-critical servo control stays there. The Pi sends JSON on <code>/dev/ttyAMA0</code> at 115 200 baud: <code>T:133</code> sets pan, <code>T:101</code> sets the tilt joint in radians.</p></div>
+    </div>
+    <figure style="max-width:420px;margin:20px auto"><img src="../assets/img/railcam_flow.png" alt="Patrol program flowchart"><figcaption>Flowchart of the patrol program</figcaption></figure>
+
+    <h2 id="math">The math</h2>
+    <p>The motor has N = 200 steps per revolution and the driver splits each step into μ microsteps. With a gear of pitch diameter d = m·z (z = 44 teeth):</p>
+    <pre><code>Δx = πd / (Nμ)        distance per pulse          (1)
+v  = f · Δx           carriage speed at f pulses/s (2)
+n  = x / Δx           pulses to reach position x   (3)
+s  ≤ 2L · tan(θ/2)    max spacing between stops    (4)
+v(k+1) = v(k) + a / v(k),  a = 4000   acceleration ramp: full speed after ~150 steps (~0.2 s)</code></pre>
+    <div class="demo">
+      <form data-calc data-out="calcOut" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px">
+        <label class="muted" style="font-size:.85rem">Microsteps μ<br><select name="mu" style="width:100%;padding:6px;border-radius:8px;background:var(--bg2);color:var(--ink);border:1px solid var(--line)"><option>1</option><option>2</option><option>4</option><option selected>8</option><option>16</option><option>32</option></select></label>
+        <label class="muted" style="font-size:.85rem">Gear module m (mm)<br><input name="m" type="number" value="1" min="0.3" max="3" step="0.1" style="width:100%;padding:6px;border-radius:8px;background:var(--bg2);color:var(--ink);border:1px solid var(--line)"></label>
+        <label class="muted" style="font-size:.85rem">Pulse rate f (/s)<br><input name="f" type="number" value="1100" min="100" max="5000" step="50" style="width:100%;padding:6px;border-radius:8px;background:var(--bg2);color:var(--ink);border:1px solid var(--line)"></label>
+        <label class="muted" style="font-size:.85rem">Camera distance L (mm)<br><input name="L" type="number" value="300" min="50" max="2000" step="10" style="width:100%;padding:6px;border-radius:8px;background:var(--bg2);color:var(--ink);border:1px solid var(--line)"></label>
+        <label class="muted" style="font-size:.85rem">Field of view θ (°)<br><input name="fov" type="number" value="90" min="20" max="160" step="5" style="width:100%;padding:6px;border-radius:8px;background:var(--bg2);color:var(--ink);border:1px solid var(--line)"></label>
+      </form>
+      <p id="calcOut" class="mono" style="font-size:.88rem;margin:12px 0 0;line-height:1.8"></p>
+      <p class="muted" style="font-size:.82rem;margin:4px 0 0">Change the values to see how the carriage moves. The gear module, camera distance and field of view are example values.</p>
+    </div>
+
+    <h2 id="hardware">Hardware</h2>
+    <div class="table-wrap"><table>
+      <tr><th>Part</th><th>Job</th></tr>
+      <tr><td>Raspberry Pi 5 + Waveshare RPi Audio HAT for Robots</td><td>runs the patrol program; later the AI and the monitoring display</td></tr>
+      <tr><td>Waveshare 360° 2-axis pan-tilt module</td><td>two serial bus servos and an ESP32 driver board aim the camera</td></tr>
+      <tr><td>IMX335 wide-angle camera + LED light</td><td>leaf images with steady lighting (USB to the Pi)</td></tr>
+      <tr><td>TB6600 microstep driver (9–42 V)</td><td>DIP switches set microstepping (200–6400 pulses/rev) and current (0.5–3.5 A)</td></tr>
+      <tr><td>NEMA 17 stepper (1.8°) + 44-tooth gear</td><td>moves the carriage along the rail</td></tr>
+      <tr><td>JH Power Li-Po 11.1 V 4200 mAh 35C + UPS module</td><td>portable power; the UPS keeps the Pi running</td></tr>
+      <tr><td>3D-printed plate, V-groove wheels, aluminium rail</td><td>the carriage and its track</td></tr>
+    </table></div>
+    <figure style="max-width:360px;margin:20px auto"><img src="../assets/img/railcam_pantilt.jpg" alt="Waveshare pan-tilt camera module"><figcaption>The pan-tilt camera module with LED light</figcaption></figure>
+
+    <h2 id="code">Code</h2>
+    <p><code>patrol.py</code> is about 60 lines of Python:</p>
+    <pre><code>def drive(seconds):
+    lgpio.gpio_write(h, PIN_EN, 0)                 # enable motor
+    speed = 200.0
+    end = time.time() + seconds
+    while time.time() &lt; end:
+        if speed &lt; MOTOR_SPEED: speed = min(MOTOR_SPEED, speed + 4000 / speed)
+        half = 0.5 / speed                           # one step = high + low
+        ...
+
+def look_around():
+    lgpio.gpio_write(h, PIN_EN, 1)       # release motor so servos get full power
+    for tilt in range(0, -81, -10): cam(0, tilt); time.sleep(0.3)
+    for pan in range(-90, 91, 10):  cam(pan, -80); time.sleep(0.4)
+    cam(0, 0)</code></pre>
+    <p>On exit the motor is always released and the GPIO chip closed (<code>try / finally</code>).</p>
+
+    <h2 id="next">Next steps</h2>
+    <ul>
+      <li>Test the patrol cycle on the full rail.</li>
+      <li>Capture images at each camera angle during the scan.</li>
+      <li>Choose the AI inspection task and dataset, and build the leaf-analysis pipeline on the Pi.</li>
+      <li>Add DHT22 (temperature, humidity), soil-moisture and BH1750 light sensors.</li>
+      <li>Build the monitoring display with timestamped results.</li>
+    </ul>
+    <div class="next-prev"><a href="pose-robot.html">← Body-pose robot control</a><a href="eve.html">Back to: EVE robot →</a></div>
+  </article>
+</div>
+
+<footer><div class="wrap">
+  <span>© <span id="year">2026</span> Anara Alnur · Built from scratch with HTML, CSS and JavaScript · Hosted on GitHub Pages · Last updated 29 Nov 2026</span>
+  <span><a href="https://github.com/AlnurAnara" target="_blank" rel="noopener">github.com/AlnurAnara</a></span>
+</div></footer>
+<script src="../assets/main.js"></script>
+<script src="../assets/railcam.js"></script>
+</body>
+</html>

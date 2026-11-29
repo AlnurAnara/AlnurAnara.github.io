@@ -1,0 +1,12 @@
+
+Q: why grass is green
+A: Grass is green because it contains chlorophyll. Chlorophyll absorbs red and blue light but reflects green light to our eyes.
+
+Q: why the sky is blue
+A: The sky is blue because of Rayleigh scattering. Tiny air molecules scatter shorter blue wavelengths more effectively than longer red ones.
+
+Q: what is NIVIDA
+A: NVIDIA is a technology company that designs graphics processing units. These processors are very useful for artificial intelligence and gaming.
+
+Q: why gress is green
+A: Grass is green because of chlorophyll. Chlorophyll helps plants capture sunlight for making food.
