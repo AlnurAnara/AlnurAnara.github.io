@@ -212,6 +212,8 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
 .reveal.in { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } html { scroll-behavior: auto; } }
 
+.hero-solo { grid-template-columns: 1fr; }
+.hero-solo h1 { max-width: 760px; }
 @media (max-width: 860px) { .hero-grid { grid-template-columns: 1fr; } .hero { padding-top: 36px; } }
 
 /* Ask EVE route */

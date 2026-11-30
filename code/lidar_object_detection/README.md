@@ -22,7 +22,7 @@ sudo apt update
 sudo apt install -y ros-humble-gazebo-ros-pkgs ros-humble-rviz2 python3-numpy python3-colcon-common-extensions
 ```
 
-(If you already did the pose_robot_control project, you probably have all of these.)
+(If you already use ROS 2 Humble with Gazebo, you probably have all of these.)
 
 ## Step 2. Build
 

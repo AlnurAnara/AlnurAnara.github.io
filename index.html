@@ -31,7 +31,7 @@
   </div>
 </div></nav>
 <header class="hero" id="top">
-  <div class="wrap hero-grid">
+  <div class="wrap hero-grid hero-solo">
     <div>
       <div class="kicker">Robotics &amp; Mechatronics · KBTU</div>
       <h1>Hi, I'm <span class="grad">Anara</span>.<br>I build robots that see, listen and move.</h1>
@@ -39,26 +39,11 @@
       <div class="btns">
         <a class="btn primary" href="#projects">See projects ↓</a>
         <a class="btn" href="https://github.com/AlnurAnara" target="_blank" rel="noopener">GitHub ↗</a>
-        <a class="btn" href="projects/eve.html">Meet EVE →</a>
       </div>
       <div class="stats">
-        <div class="stat"><b>5</b><span>robotics projects</span></div>
-        <div class="stat"><b>8</b><span>ROS 2 nodes written</span></div>
+        <div class="stat"><b>4</b><span>robotics projects</span></div>
+        <div class="stat"><b>3</b><span>team projects</span></div>
         <div class="stat"><b>3</b><span>boards: Pi 5, ESP32, ESP32-C6</span></div>
-      </div>
-    </div>
-    <div class="reveal">
-      <div class="eve-box">
-        <canvas class="eve-screen" data-eve data-controls="heroCtl" data-log="heroLog" aria-label="EVE's animated eyes"></canvas>
-        <div class="eve-controls" id="heroCtl">
-          <button class="btn small on" data-cmd="STATE:IDLE">Idle</button>
-          <button class="btn small" data-cmd="STATE:TALK">Talk</button>
-          <button class="btn small" data-cmd="STATE:DOTS">Thinking</button>
-          <button class="btn small" data-cmd="STATE:QUESTION">Unknown</button>
-          <button class="btn small on" data-cmd="STYLE:CALM">Calm</button>
-          <button class="btn small" data-cmd="STYLE:HAPPY">Happy</button>
-        </div>
-        <div class="eve-caption" id="heroLog">EVE's eyes · the same drawing code as her ESP32-C6 display, ported to JavaScript</div>
       </div>
     </div>
   </div>
@@ -76,6 +61,7 @@
         <li>🛠 ROS 2 · Raspberry Pi · ESP32 · Fusion 360</li>
         <li><a href="https://github.com/AlnurAnara" target="_blank" rel="noopener">🐙 GitHub: AlnurAnara</a></li>
         <li><a href="https://www.linkedin.com/in/anara-alnur-6217aa44a" target="_blank" rel="noopener">💼 LinkedIn: Anara Alnur</a></li>
+        <li><a href="https://t.me/naovoanr" target="_blank" rel="noopener">✈️ Telegram: @naovoanr</a></li>
       </ul>
     </aside>
     <div class="reveal">
@@ -87,7 +73,7 @@
       <ul class="checks">
         <li><b>Built EVE with my team</b>, a talking robot with her own memory, a robot voice, animated eyes and servo arms: CAD, wiring and code.</li>
         <li><b>3D LiDAR perception:</b> a ground-removal + clustering detector in pure NumPy, demonstrated live in class on 24 Nov 2026.</li>
-        <li><b>Vision-based control:</b> body-pose and IMU-glove control of a TurtleBot3, and finger drawing that turtles redraw.</li>
+        <li><b>Vision-based control:</b> finger drawing in the air that ROS 2 turtles redraw.</li>
         <li><b>Field robot design:</b> a rail-guided greenhouse inspection robot with stepper drive and a pan-tilt camera.</li>
         <li><b>Team work:</b> EVE, Air Draw (defended on 17 Nov 2026) and Railcam are team projects.</li>
       </ul>
@@ -140,15 +126,6 @@
           <span class="more">Draw in the browser →</span>
         </div>
       </a>
-      <a class="card reveal" href="projects/pose-robot.html" data-tags="ros2 vision hardware">
-        <div class="thumb"><img src="assets/img/pose_gestures.png" alt="Body pose gestures that drive the robot" style="object-fit:contain;background:#fff"><span class="badge">Vision + embedded</span></div>
-        <div class="body">
-          <h3>Body-pose and glove robot control</h3>
-          <p>Drive a TurtleBot3 in Gazebo with arm gestures (MediaPipe Pose) or with an ESP32 + MPU6050 glove over micro-ROS. A mixer node handles priority and emergency stop.</p>
-          <div class="tags"><span class="tag">ROS 2</span><span class="tag">micro-ROS</span><span class="tag">ESP32</span><span class="tag">IMU</span><span class="tag">MediaPipe</span></div>
-          <span class="more">See how it works →</span>
-        </div>
-      </a>
       <a class="card reveal" href="projects/railcam.html" data-tags="hardware vision">
         <div class="thumb"><img src="assets/img/railcam_cad_rail.png" alt="Railcam carriage on its rail in Fusion 360" style="background:#fff"><span class="badge">Team project</span></div>
         <div class="body">
@@ -184,7 +161,6 @@
     <div class="section-head"><div><h2>Reports and documents</h2><p>Written work that goes with the projects.</p></div></div>
     <div class="docs">
       <a class="doc reveal" href="code/railcam/Crop_Inspection_Report.docx" download><span class="doc-type">Report · DOCX</span><b>Automated Crop Inspection and Monitoring System</b><span class="muted">Railcam robot: hardware, mathematical model, patrol algorithm, Fusion 360 design. Team report, Nov 2026.</span></a>
-      <a class="doc reveal" href="code/Technical_Report_Body_Pose_Robot.docx" download><span class="doc-type">Technical report · DOCX</span><b>Body-Pose and ESP32 Glove Robot Control</b><span class="muted">ROS 2 architecture, gesture rules, IMU control, safety and tests. Nov 2026.</span></a>
       <a class="doc reveal" href="code/eve/EVE_Build_Sheet_v9.html"><span class="doc-type">Build sheet · HTML</span><b>EVE Pi 5 Build Sheet v9</b><span class="muted">Wiring diagram, full pin-out, build order and power-up checks.</span></a>
       <a class="doc reveal" href="https://github.com/AlnurAnara/AlnurAnara.github.io/blob/main/code/lidar_object_detection/TUTORIAL.md" target="_blank" rel="noopener"><span class="doc-type">Tutorial · Markdown</span><b>LiDAR Object Detection in ROS 2</b><span class="muted">Step-by-step class tutorial: voxel filter, RANSAC, clustering, bounding boxes.</span></a>
       <a class="doc reveal" href="https://github.com/AlnurAnara/AlnurAnara.github.io/blob/main/code/eve/README.md" target="_blank" rel="noopener"><span class="doc-type">Guide · Markdown</span><b>EVE on the Raspberry Pi 5: step by step</b><span class="muted">From an empty SD card to a talking robot in 14 steps.</span></a>
@@ -196,8 +172,8 @@
   <div class="wrap">
     <div class="section-head"><div><h2>Skills</h2><p>What I used in these projects, grouped by part of the robot.</p></div></div>
     <div class="skills">
-      <div class="skill reveal"><h4>🤖 Robot software</h4><ul><li>ROS 2 Humble: nodes, topics, services, launch files, parameters</li><li>Gazebo, RViz, turtlesim, rqt_graph</li><li>micro-ROS on ESP32</li></ul></div>
-      <div class="skill reveal"><h4>👁 Perception</h4><ul><li>3D point clouds: voxel grid, RANSAC, clustering</li><li>OpenCV, MediaPipe Hands and Pose</li><li>IMU tilt estimation (MPU6050)</li></ul></div>
+      <div class="skill reveal"><h4>🤖 Robot software</h4><ul><li>ROS 2 Humble: nodes, topics, services, launch files, parameters</li><li>Gazebo, RViz, turtlesim, rqt_graph</li><li>Raspberry Pi GPIO and UART control</li></ul></div>
+      <div class="skill reveal"><h4>👁 Perception</h4><ul><li>3D point clouds: voxel grid, RANSAC, clustering</li><li>OpenCV, MediaPipe Hands</li><li>MediaPipe gesture recognition</li></ul></div>
       <div class="skill reveal"><h4>🧠 AI</h4><ul><li>Speech to text with Whisper.cpp</li><li>Cloud LLM APIs and local models (Ollama)</li><li>Keyword knowledge base with fuzzy matching</li><li>Q-learning for navigation</li></ul></div>
       <div class="skill reveal"><h4>🔌 Hardware</h4><ul><li>Raspberry Pi 5, ESP32, ESP32-C6 + LCD</li><li>Servos and hardware PWM, I2S audio amplifier</li><li>Battery power, step-down converters, wiring</li></ul></div>
       <div class="skill reveal"><h4>🛠 Design and tools</h4><ul><li>Fusion 360 CAD, 3D printing</li><li>Stepper motors and microstep drivers</li><li>Python, C++ (Arduino), Bash, Git</li><li>Unit tests with pytest</li></ul></div>
@@ -209,7 +185,6 @@
   <div class="wrap">
     <div class="section-head"><div><h2>Journey</h2><p>This semester, project by project.</p></div></div>
     <div class="timeline">
-      <div class="tl-item reveal"><div class="date">Nov 2026</div><h4>Body-pose and glove robot control</h4><p>Webcam gestures and an ESP32 IMU glove drive a TurtleBot3 in Gazebo, with a technical report and 34 unit tests.</p></div>
       <div class="tl-item reveal"><div class="date">17 Nov 2026</div><h4>Air Draw Turtle defended (team project)</h4><p>Hand tracking, stroke simplification and multi-turtle drawing in ROS 2.</p></div>
       <div class="tl-item reveal"><div class="date">24 Nov 2026</div><h4>LiDAR object detection demo in class</h4><p>Built and ran the ground removal + clustering pipeline on a simulated 3D LiDAR in Gazebo.</p></div>
       <div class="tl-item reveal"><div class="date">Nov 2026</div><h4>EVE robot (team project)</h4><p>Designed in Fusion 360, wired on a Raspberry Pi 5, given a voice, eyes, arms and her own memory.</p></div>
@@ -221,13 +196,13 @@
 <section id="contact">
   <div class="wrap">
     <h2>Contact</h2>
-    <p class="muted">Questions about a project, or want to see EVE in person? You can reach me on LinkedIn or GitHub.</p>
-    <div class="btns"><a class="btn primary" href="https://www.linkedin.com/in/anara-alnur-6217aa44a" target="_blank" rel="noopener">LinkedIn ↗</a><a class="btn" href="https://github.com/AlnurAnara" target="_blank" rel="noopener">GitHub ↗</a></div>
+    <p class="muted">Questions about a project, or want to see EVE in person? You can reach me on Telegram, LinkedIn or GitHub.</p>
+    <div class="btns"><a class="btn primary" href="https://t.me/naovoanr" target="_blank" rel="noopener">Telegram @naovoanr ↗</a><a class="btn" href="https://www.linkedin.com/in/anara-alnur-6217aa44a" target="_blank" rel="noopener">LinkedIn ↗</a><a class="btn" href="https://github.com/AlnurAnara" target="_blank" rel="noopener">GitHub ↗</a></div>
   </div>
 </section>
 
 <footer><div class="wrap">
-  <span>© <span id="year">2026</span> Anara Alnur · Built from scratch with HTML, CSS and JavaScript · Hosted on GitHub Pages · Last updated 29 Nov 2026</span>
+  <span>© <span id="year">2026</span> Anara Alnur · Built from scratch with HTML, CSS and JavaScript · Hosted on GitHub Pages · Last updated 30 Nov 2026</span>
   <span><a href="https://github.com/AlnurAnara" target="_blank" rel="noopener">github.com/AlnurAnara</a></span>
 </div></footer>
 <script src="assets/main.js"></script>
