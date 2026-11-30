@@ -48,7 +48,7 @@
 </div></header>
 
 <div class="wrap layout">
-  <aside class="toc"><a href="#features">What it can do</a><a href="#design">3D design</a><a href="#patrol">Patrol (demo)</a><a href="#system">System</a><a href="#math">The math</a><a href="#hardware">Hardware</a><a href="#code">Code</a><a href="#next">Next steps</a></aside>
+  <aside class="toc"><a href="#features">What it can do</a><a href="#video">Video</a><a href="#design">3D design</a><a href="#patrol">Patrol (demo)</a><a href="#system">System</a><a href="#math">The math</a><a href="#hardware">Hardware</a><a href="#code">Code</a><a href="#next">Next steps</a></aside>
   <article class="content">
     <h2 id="features">What it can do</h2>
     <div class="feat">
@@ -59,6 +59,8 @@
       <div class="box"><h4>🔁 Patrols on its own</h4><p>Repeats drive → stop → scan without a person; shuts the motor off safely on exit.</p></div>
       <div class="box"><h4>🔜 Next: AI leaf check</h4><p>Image capture, AI leaf analysis, temperature / humidity / soil / light sensors and a monitoring display.</p></div>
     </div>
+    <h2 id="video">The real robot (video)</h2>
+    <figure style="max-width:360px;margin:20px auto"><video src="../assets/img/railcam_demo.mp4" poster="../assets/img/railcam_demo_poster.jpg" controls playsinline preload="metadata" style="width:100%;border-radius:12px;background:#000"></video><figcaption>The assembled carriage with the pan-tilt camera, and the live camera view opened in a phone browser, with detection boxes drawn on the image</figcaption></figure>
     <h2 id="design">3D design</h2>
     <figure><img src="../assets/img/railcam_cad_rail.png" alt="Railcam carriage on the rail in Fusion 360"><figcaption>The carriage on its aluminium rail (Fusion 360): stepper drive on the left, Raspberry Pi 5 deck in the middle, pan-tilt camera on top, TB6600 driver on the right</figcaption></figure>
     <p>Everything sits on one 3D-printed main plate that rolls on V-groove wheels along an aluminium profile rail, so travel is straight and repeatable. The stepper motor turns a 44-tooth gear that moves the carriage. The camera head is raised above the electronics deck so it can look down into the rows.</p>
