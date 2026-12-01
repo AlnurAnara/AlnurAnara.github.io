@@ -53,7 +53,7 @@
 <div class="wrap layout">
   <aside class="toc"><a href="#features">What it can do</a><a href="#look">Meet EVE</a>
     <a href="#eyes">Eyes</a><a href="#how">How EVE answers</a><a href="#ask">Ask EVE (demo)</a><a href="#voice">Voice</a>
-    <a href="#arms">Arms and safety</a><a href="#hardware">Hardware and wiring</a><a href="#design">3D design</a><a href="#code">Code</a><a href="#learned">What we learned</a>
+    <a href="#arms">Arms and safety</a><a href="#hardware">Hardware and wiring</a><a href="#design">3D model</a><a href="#code">Code</a><a href="#learned">What we learned</a>
   </aside>
   <article class="content">
     <h2 id="features">What it can do</h2>
@@ -163,8 +163,24 @@
     </table></div>
     <p>The full step-by-step build order, multimeter checks and pin-out are in the <a href="../code/eve/EVE_Build_Sheet_v9.html">build sheet</a>.</p>
 
-    <h2 id="design">3D design</h2>
+    <h2 id="design">3D model (drag to rotate)</h2>
     <p>We modelled EVE's body in <strong>Fusion 360</strong>: a head for the eye screen, a body (about 113 × 73 × 115 mm) with a printed cradle that holds the battery upright and room for the speaker, and a base (about 134 mm across, 36 mm high inside) where the Pi, step-down and amplifier lie flat.</p>
+    <div class="demo" id="eve3d">
+      <div class="view" style="height:460px;border-radius:12px;background:radial-gradient(circle at 50% 40%,#f4f7f9,#c9d3da);touch-action:none;cursor:grab"></div>
+      <div class="bar eve-controls" id="eve3dCtl" style="margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+        <button class="btn small on" data-cmd="STATE:IDLE">Idle</button>
+        <button class="btn small" data-cmd="STATE:TALK">Talk</button>
+        <button class="btn small" data-cmd="STATE:DOTS">Thinking</button>
+        <button class="btn small" data-cmd="STATE:QUESTION">Unknown</button>
+        <button class="btn small on" data-cmd="STYLE:CALM">Calm</button>
+        <button class="btn small" data-cmd="STYLE:HAPPY">Happy</button>
+        <button class="btn small" data-wave>👋 Wave</button>
+        <button class="btn small" data-reset>Reset view</button>
+      </div>
+      <p class="mono muted" id="eve3dStatus" style="font-size:.82rem;margin:8px 0 0">Loading the 3D model (5 MB)…</p>
+    </div>
+    <p class="muted" style="font-size:.85rem">This is our real Fusion 360 model, exported as STL and shown with three.js. The screen runs the same eye animation as EVE's display firmware.</p>
+    <script type="module" src="../assets/3d/eve3d.js"></script>
     <p><a class="btn small" href="../code/eve/Eve_3dmodel.f3z" download>Download the Fusion 360 archive (.f3z, 5 MB) ↓</a></p>
 
     <h2 id="code">Code</h2>
@@ -198,7 +214,7 @@ cp api_keys.example.py api_keys.py        # add your own key (never commit it)
 </div>
 
 <footer><div class="wrap">
-  <span>© <span id="year">2026</span> Anara Alnur · Built from scratch with HTML, CSS and JavaScript · Hosted on GitHub Pages · Last updated 30 Nov 2026</span>
+  <span>© <span id="year">2026</span> Anara Alnur · Built from scratch with HTML, CSS and JavaScript · Hosted on GitHub Pages · Last updated 01 Dec 2026</span>
   <span><a href="https://github.com/AlnurAnara" target="_blank" rel="noopener">github.com/AlnurAnara</a></span>
 </div></footer>
 <script src="../assets/main.js"></script>
